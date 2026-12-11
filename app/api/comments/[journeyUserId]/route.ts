@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createCommentInsecure } from '../../../../database/comments';
-import { getFollowingUser } from '../../../../database/followers';
+import { createComment } from '../../../../database/comments';
 import {
   type Comment,
   commentSchema,
@@ -26,23 +25,17 @@ export async function POST(
   { params }: CommentParams,
 ): Promise<NextResponse<CommentResponseBodyCud>> {
   // 1. Authenticate user
-  const { user, sessionTokenCookie } = await checkAuthentication(undefined);
+  const { sessionTokenCookie } = await checkAuthentication(undefined);
 
-  // 2. Check user authorization for endpoint
-  const endpointUserId = Number((await params).journeyUserId);
-  if (endpointUserId !== user.id) {
-    const followingUser = await getFollowingUser(
-      sessionTokenCookie.value,
-      endpointUserId,
+  // 2. Validate the journey owner from the endpoint
+  const journeyUserId = Number((await params).journeyUserId);
+  if (!Number.isInteger(journeyUserId)) {
+    return NextResponse.json(
+      { error: 'Invalid journey user id.' },
+      {
+        status: 400,
+      },
     );
-    if (!followingUser || followingUser.status !== 1) {
-      return NextResponse.json(
-        { error: 'Not authorized to create comment.' },
-        {
-          status: 404,
-        },
-      );
-    }
   }
 
   // 3. Get the comment data from the request
@@ -62,25 +55,26 @@ export async function POST(
     );
   }
 
-  // 5. Create the comment
-  const newComment =
-    sessionTokenCookie.value &&
-    (await createCommentInsecure(
-      result.data.userId,
-      result.data.diaryId,
-      result.data.post,
-    ));
+  // 5. Create the comment as the session user. The query only inserts if the
+  // diary belongs to the journey user and the session user is that user or an
+  // accepted follower of that user.
+  const newComment = await createComment(
+    sessionTokenCookie.value,
+    journeyUserId,
+    result.data.diaryId,
+    result.data.post,
+  );
 
   // 6. If the comment creation fails, return an error
   if (!newComment) {
     return NextResponse.json(
-      { error: 'Comment not created or access denied creating comment.' },
+      { error: 'Diary not found or not authorized to create comment.' },
       {
-        status: 400,
+        status: 404,
       },
     );
   }
 
-  // 6. Return the new comment
+  // 7. Return the new comment
   return NextResponse.json({ comment: newComment });
 }

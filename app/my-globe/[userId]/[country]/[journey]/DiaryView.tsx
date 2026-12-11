@@ -161,7 +161,6 @@ export default function DiaryView({
             diaryId={diary.id}
             diaryComments={diaryComments}
             journeyUserId={journeyUserId}
-            currentUserId={currentUserId}
           />
         )}
       </div>

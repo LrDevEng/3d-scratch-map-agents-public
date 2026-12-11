@@ -3,8 +3,7 @@ import { z } from 'zod';
 import type { User } from './00000-createTableUsers';
 
 export const commentSchema = z.object({
-  diaryId: z.number(),
-  userId: z.number(),
+  diaryId: z.number().int(),
   post: z.string().max(255),
 });
 
