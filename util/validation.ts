@@ -35,3 +35,36 @@ const keys = {
 export function validateUrlParam(key: string, param: string): boolean {
   return keys[key as keyof typeof keys].test(param);
 }
+
+// Image uploads via Server Actions. Next.js rejects Server Action request
+// bodies larger than 1 MB by default, so larger images never reach the action.
+export const maxImageUploadBytes = 1024 * 1024;
+
+export const allowedImageTypes: readonly string[] = [
+  'image/jpeg',
+  'image/png',
+  'image/gif',
+  'image/webp',
+];
+
+// Returns an error message, or undefined if the file is a valid image upload
+export function validateImageUpload(file: unknown): string | undefined {
+  if (!(file instanceof File)) {
+    return 'No image file provided.';
+  }
+  if (!allowedImageTypes.includes(file.type)) {
+    return 'Unsupported image type.';
+  }
+  if (file.size === 0) {
+    return 'Image file is empty.';
+  }
+  if (file.size > maxImageUploadBytes) {
+    return 'Image file is too large.';
+  }
+  return undefined;
+}
+
+// Buzz words sent to the AI summary generator
+export const maxAiPromptLength = 500;
+
+export const aiPromptSchema = z.string().trim().min(1).max(maxAiPromptLength);

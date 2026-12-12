@@ -1,61 +1,13 @@
 'use server';
 
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import type { UploadApiResponse, UploadStream } from 'cloudinary';
-import { v2 as cloudinary } from 'cloudinary';
+import { getAuthenticatedUser } from '../../../../util/auth';
+import { uploadImageForCurrentUser } from '../../../../util/imageUpload';
+import { aiPromptSchema } from '../../../../util/validation';
 
 // Image upload to cloudinary
-
-// Return "https" URLs by setting secure: true
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-  secure: true,
-});
-
 export async function uploadImage(imgToUpload: File) {
-  let url = null;
-  try {
-    const arrayBuffer = await imgToUpload.arrayBuffer();
-    const buffer = new Uint8Array(arrayBuffer);
-    const uploadResult: UploadApiResponse = await new Promise(
-      (resolve, reject) => {
-        const uploadStream: UploadStream = cloudinary.uploader.upload_stream(
-          {
-            folder: 'Journeys',
-          },
-          (error, result) => {
-            if (error) {
-              return reject(error);
-            }
-            if (result) {
-              return resolve(result);
-            } else {
-              return reject(
-                new Error('Cloudinary img upload failed. Internal error.'),
-              );
-            }
-          },
-        );
-        uploadStream.end(buffer);
-      },
-    );
-
-    console.log('Cloudinary img upload result: ', uploadResult);
-    url = cloudinary.url(uploadResult.secure_url, {
-      transformation: [
-        {
-          quality: 'auto',
-          fetch_format: 'auto',
-        },
-      ],
-    });
-    console.log('Cloudinary img upload url: ', url);
-  } catch (error) {
-    console.log('Cloudinary img upload error: ', error);
-  }
-  return url;
+  return await uploadImageForCurrentUser(imgToUpload, 'Journeys');
 }
 
 // Prompt Google Gemini AI
@@ -71,8 +23,26 @@ const model = genAI.getGenerativeModel({
 const promptBase =
   'Please write me an informative summary about a personal journey using the following buzz words: ';
 
-export async function askGemini(prompt: string) {
-  const result = await model.generateContent(promptBase + prompt);
+// Returns the generated summary, or null if the user is not logged in, the
+// prompt is invalid or the request to Gemini fails
+export async function askGemini(prompt: string): Promise<string | null> {
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    console.log('Gemini request rejected: not authenticated.');
+    return null;
+  }
 
-  return result.response.text();
+  const result = aiPromptSchema.safeParse(prompt);
+  if (!result.success) {
+    console.log('Gemini request rejected: invalid prompt.');
+    return null;
+  }
+
+  try {
+    const response = await model.generateContent(promptBase + result.data);
+    return response.response.text();
+  } catch (error) {
+    console.log('Gemini request error: ', error);
+    return null;
+  }
 }

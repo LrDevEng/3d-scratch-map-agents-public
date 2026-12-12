@@ -18,3 +18,13 @@ export async function checkAuthentication(returnTo: string | undefined) {
 
   return { user, sessionTokenCookie };
 }
+
+// For Server Actions and other callers that must not redirect: returns the
+// logged-in user, or undefined if there is no valid session.
+export async function getAuthenticatedUser() {
+  const sessionTokenCookie = (await cookies()).get('sessionToken');
+  if (!sessionTokenCookie) {
+    return undefined;
+  }
+  return await getUser(sessionTokenCookie.value);
+}
