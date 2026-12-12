@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import { type User } from '../migrations/00000-createTableUsers';
+import { type Session } from '../migrations/00001-createTableSessions';
 import type { Diary } from '../migrations/00003-createTableDiaries';
 import type {
   Comment,
@@ -7,24 +8,52 @@ import type {
 } from '../migrations/00007-createTableComments';
 import { sql } from './connect';
 
-export const createCommentInsecure = cache(
-  async (userId: User['id'], diaryId: Diary['id'], post: string) => {
-    const [comment] = await sql<Comment[]>`
-      INSERT INTO
-        comments (diary_id, user_id, post)
-      VALUES
-        (
-          ${diaryId},
-          ${userId},
+// Creates a comment as the user of the session. The comment is only created
+// if the diary belongs to a journey of `journeyUserId` and the session user is
+// either that user or an accepted follower of that user.
+export async function createComment(
+  sessionToken: Session['token'],
+  journeyUserId: User['id'],
+  diaryId: Diary['id'],
+  post: Comment['post'],
+) {
+  const [comment] = await sql<Comment[]>`
+    INSERT INTO
+      comments (diary_id, user_id, post) (
+        SELECT
+          d.id,
+          s.user_id,
           ${post}
-        )
-      RETURNING
-        comments.*
-    `;
+        FROM
+          diaries d
+          JOIN journeys j ON d.journey_id = j.id
+          JOIN sessions s ON (
+            s.token = ${sessionToken}
+            AND s.expiry_timestamp > now()
+          )
+        WHERE
+          d.id = ${diaryId}
+          AND j.user_id = ${journeyUserId}
+          AND (
+            s.user_id = j.user_id
+            OR EXISTS (
+              SELECT
+                1
+              FROM
+                followers f
+              WHERE
+                f.user_id1 = s.user_id
+                AND f.user_id2 = j.user_id
+                AND f.status = 1
+            )
+          )
+      )
+    RETURNING
+      comments.*
+  `;
 
-    return comment;
-  },
-);
+  return comment;
+}
 
 export const getUserCommentsInsecure = cache(async (diaryId: Diary['id']) => {
   const comments = await sql<UserComment[]>`

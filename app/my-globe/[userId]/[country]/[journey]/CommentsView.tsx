@@ -13,14 +13,12 @@ type Props = {
   diaryId: number;
   diaryComments: UserComment[];
   journeyUserId: number;
-  currentUserId: number;
 };
 
 export default function CommentsView({
   diaryId,
   diaryComments,
   journeyUserId,
-  currentUserId,
 }: Props) {
   const router = useRouter();
   const [post, setPost] = useState('');
@@ -77,7 +75,6 @@ export default function CommentsView({
           const response = await fetch(`/api/comments/${journeyUserId}`, {
             method: 'POST',
             body: JSON.stringify({
-              userId: currentUserId,
               diaryId: diaryId,
               post: cachedPost,
             }),
