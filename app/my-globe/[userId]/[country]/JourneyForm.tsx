@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 import { type Journey } from '../../../../migrations/00002-createTableJourneys';
 import DeleteButton from '../../../components/DeleteButton';
 import LoadingRing from '../../../components/LoadingRing';
+import { maxAiPromptLength } from '../../../../util/validation';
 import { askGemini, uploadImage } from './actions';
 import { createOrUpdateJourney, deleteJourney } from './journeyApiCalls';
 
@@ -234,7 +235,11 @@ export default function JourneyForm({
                     const prompt = aiBuzzWords;
                     setAiBuzzWords(selectedCountryName);
                     const aiSummary = await askGemini(prompt);
-                    setSummary((prev) => `${prev} ${aiSummary}`);
+                    if (aiSummary) {
+                      setSummary((prev) => `${prev} ${aiSummary}`);
+                    } else {
+                      toast.error('Error: Failed to generate summary.');
+                    }
                     setLoadingAi(false);
                   }}
                 >
@@ -248,6 +253,7 @@ export default function JourneyForm({
                   placeholder="Buzz words"
                   className="textarea textarea-bordered min-h-20 w-full"
                   required
+                  maxLength={maxAiPromptLength}
                   value={aiBuzzWords}
                   onChange={(event) =>
                     setAiBuzzWords(event.currentTarget.value)
