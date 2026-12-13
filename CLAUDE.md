@@ -10,7 +10,7 @@ Terra Scratch is a travel-diary / social app built around an interactive 3D glob
   - `my-globe/[userId]/[country]/[journey]/` – the globe, per-country journeys, and per-journey diaries/comments. Server actions live in `actions.ts`; client fetch helpers in `*ApiCalls.ts`.
   - `followers/`, `profile/`, `about/` – social and account pages.
   - `api/` – REST route handlers (journeys, diaries, diaryImages, likes, comments, followers, users, password). They validate input with zod, read the `sessionToken` cookie, and call the data layer.
-  - `api/followers/updates/[currentUserId]/` – Server-Sent Events endpoint that uses `pg` `LISTEN follower_updates`; the trigger that emits `pg_notify` is defined in `migrations/00005-createTableFollowers.ts`.
+  - `api/followers/updates/[currentUserId]/` – Server-Sent Events endpoint for follower updates. All streams share one `pg` `LISTEN follower_updates` connection managed by `util/followerNotificationHub.ts` (opened on first subscribe, reconnects, closed when idle; unit-tested with a fake client). The trigger that emits `pg_notify` is defined in `migrations/00005-createTableFollowers.ts`.
   - `components/` – shared UI and 3D components (react-three/fiber + drei + three.js: `EarthOptimized`, `Moon`, `Starfield`, `Space`).
   - `stores/` – zustand stores for globe/scene state.
 - **`database/`** – data-access functions (one file per entity) using the `postgres` (Postgres.js) tagged-template `sql` client from `database/connect.ts`. Queries authorize via a join on the `sessions` table with the session token and are wrapped in React `cache`.
