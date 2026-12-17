@@ -2,15 +2,16 @@
 
 import type { CameraControls as CameraControlsImpl } from '@react-three/drei';
 import { Bvh, CameraControls, Line, Text, useTexture } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
+import { type ThreeEvent, useFrame } from '@react-three/fiber';
 import type { FeatureCollection } from 'geojson';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef } from 'react';
 import { Mesh, MeshBasicMaterial } from 'three';
-import { ConicPolygonGeometry } from 'three-conic-polygon-geometry';
-import { GeoJsonGeometry } from 'three-geojson-geometry';
+import {
+  buildGlobeGeometry,
+  disposeGlobeGeometry,
+} from '../../util/globeGeometry';
 import { useCameraZoom } from '../stores/useControls';
-import { useEarthRef } from '../stores/useEarth';
 
 export type Props = {
   countryData: FeatureCollection;
@@ -45,31 +46,11 @@ export type Props = {
   onMounted?: () => void;
 };
 
-// Country materials
-// const countryMaterialHovered = new MeshBasicMaterial({
-//   color: '#00ff00',
-//   transparent: true,
-//   opacity: 0.75,
-// });
-// const countryMaterialNotHovered = new MeshBasicMaterial({
-//   color: '#f0d897',
-//   transparent: true,
-//   opacity: 0.75,
-// });
-// const countryMaterialNotHoveredVisited = new MeshBasicMaterial({
-//   color: '#f0d897',
-//   transparent: true,
-//   opacity: 0.01,
-// });
-// const countryMaterialSelected = new MeshBasicMaterial({
-//   color: '#ff0000',
-//   transparent: true,
-//   opacity: 0.75,
-// });
+const noVisitedCountries = new Set<string>();
 
 export default function Earth({
   countryData,
-  visitedCountries = new Set<string>(),
+  visitedCountries = noVisitedCountries,
   showCoordinateSystem = false,
   axisStart = 0,
   axisEnd = 4,
@@ -107,23 +88,7 @@ export default function Earth({
   // References
   const refGlobe = useRef<Mesh>(null);
   const refText = useRef<Mesh>();
-  const refCountries = useRef<Mesh[]>([]);
   const refControls = useRef<CameraControlsImpl | null>(null);
-
-  // References from global zustand state
-  const refEarth = useEarthRef((state) => state.earthRef);
-  const updateEarthRef = useEarthRef((state) => state.update);
-
-  useEffect(() => {
-    if (!refEarth && refGlobe.current) {
-      updateEarthRef(refGlobe);
-    }
-  }, [refEarth, updateEarthRef]);
-
-  // Global zustand state
-  const zoomSlider = useCameraZoom((state) => state.zoomSlider);
-  const injectSlider = useCameraZoom((state) => state.injectSlider);
-  const updateSlider = useCameraZoom((state) => state.updateSlider);
 
   // Url state
   const params = useParams();
@@ -131,9 +96,6 @@ export default function Earth({
   const selectedCountryAdm0A3 = Array.isArray(paramsCountry)
     ? paramsCountry[0]?.toUpperCase()
     : paramsCountry.toUpperCase();
-  const selectedRef = refCountries.current.find(
-    (refCountry) => refCountry.name === selectedCountryAdm0A3,
-  );
   const paramsUserId = params?.userId;
   const userId = Array.isArray(paramsUserId) ? paramsUserId[0] : paramsUserId;
 
@@ -145,72 +107,56 @@ export default function Earth({
     }
   };
 
-  // Derived state
-  // if (selectedCountryAdm0A3) rotateSelf = false;
-
   // Texture
   const earthTexture = useTexture(texture);
 
-  // Country materials
-  const countryMaterialHovered = new MeshBasicMaterial({
-    color: countryHoveredColor,
-    transparent: true,
-    opacity: countryPolygonOpacity,
-  });
-  const countryMaterialNotHovered = new MeshBasicMaterial({
-    color: countryPolygonColor,
-    transparent: true,
-    opacity: countryPolygonOpacity,
-  });
-  const countryMaterialNotHoveredVisited = new MeshBasicMaterial({
-    color: countryPolygonColor,
-    transparent: true,
-    opacity: countryPolygonOpacityVisited,
-  });
-  const countryMaterialSelected = new MeshBasicMaterial({
-    color: countryElevatedColor,
-    transparent: true,
-    opacity: countryPolygonOpacity,
-  });
+  // Country materials, created once and shared by all countries
+  const materials = useMemo(
+    () => ({
+      hovered: new MeshBasicMaterial({
+        color: countryHoveredColor,
+        transparent: true,
+        opacity: countryPolygonOpacity,
+      }),
+      notHovered: new MeshBasicMaterial({
+        color: countryPolygonColor,
+        transparent: true,
+        opacity: countryPolygonOpacity,
+      }),
+      notHoveredVisited: new MeshBasicMaterial({
+        color: countryPolygonColor,
+        transparent: true,
+        opacity: countryPolygonOpacityVisited,
+      }),
+      selected: new MeshBasicMaterial({
+        color: countryElevatedColor,
+        transparent: true,
+        opacity: countryPolygonOpacity,
+      }),
+    }),
+    [
+      countryHoveredColor,
+      countryPolygonColor,
+      countryElevatedColor,
+      countryPolygonOpacity,
+      countryPolygonOpacityVisited,
+    ],
+  );
 
-  // Process country data and memorize for future re-renders
-  const countriesProcessed = useMemo(
+  useEffect(() => {
+    return () => {
+      Object.values(materials).forEach((material) => material.dispose());
+    };
+  }, [materials]);
+
+  // Process country data once: one polygon geometry per country and all
+  // country borders merged into a single geometry (one draw call)
+  const { countries, borders } = useMemo(
     () =>
-      countryData.features.map(({ geometry, properties }) => {
-        if (geometry.type === 'Polygon') {
-          return {
-            type: 'Polygon',
-            countryName: properties ? properties.NAME : '',
-            isoA2: properties ? properties.ISO_A2 : '',
-            adm0A3: properties ? properties.ADM0_A3 : undefined,
-            conicPolygon: new ConicPolygonGeometry(
-              geometry.coordinates,
-              countryPolygonRadiusMin,
-              countryPolygonRadiusMax,
-            ),
-            line: new GeoJsonGeometry(geometry, borderLineRadius),
-          };
-        } else if (geometry.type === 'MultiPolygon') {
-          const conicPolygons = geometry.coordinates.map(
-            (coordinate) =>
-              new ConicPolygonGeometry(
-                coordinate,
-                countryPolygonRadiusMin,
-                countryPolygonRadiusMax,
-              ),
-          );
-
-          return {
-            type: 'MultiPolygon',
-            countryName: properties ? properties.NAME : '',
-            adm0A3: properties ? properties.ADM0_A3 : undefined,
-            isoA2: properties ? properties.ISO_A2 : '',
-            conicPolygons: conicPolygons,
-            line: new GeoJsonGeometry(geometry, borderLineRadius),
-          };
-        } else {
-          return undefined;
-        }
+      buildGlobeGeometry(countryData, {
+        polygonRadiusMin: countryPolygonRadiusMin,
+        polygonRadiusMax: countryPolygonRadiusMax,
+        borderLineRadius,
       }),
     [
       countryData,
@@ -220,75 +166,54 @@ export default function Earth({
     ],
   );
 
+  // Free GPU memory when the geometries are replaced or the globe unmounts
+  useEffect(() => {
+    return () => disposeGlobeGeometry({ countries, borders });
+  }, [countries, borders]);
+
   // Render loop
   useFrame((state, delta) => {
     if (refGlobe.current && rotateSelf) {
       refGlobe.current.rotation.y += delta * 0.02;
     }
-    if (refEarth?.current && rotateSelf) {
-      refEarth.current.rotation.y += delta * 0.02;
-    }
     if (refText.current) {
       refText.current.lookAt(state.camera.position);
     }
-    if (selectedRef) {
-      if (
-        selectedRef.children.length === 0 &&
-        selectedRef.material !== countryMaterialSelected
-      ) {
-        selectedRef.material = countryMaterialSelected;
-      } else if (selectedRef.children.length > 0) {
-        selectedRef.children.forEach((child) => {
-          if (
-            child instanceof Mesh &&
-            child.material !== countryMaterialSelected
-          ) {
-            child.material = countryMaterialSelected;
-          }
-        });
-      }
-    }
-    if (refControls.current) {
+    // Read the zoom slider without subscribing, so moving it does not
+    // re-render the globe
+    const { injectSlider, zoomSlider, updateSlider } = useCameraZoom.getState();
+    if (refControls.current && injectSlider) {
       // https://drei.docs.pmnd.rs/controls/camera-controls
       // https://yomotsu.github.io/camera-controls/examples/basic.html
       // https://github.com/yomotsu/camera-controls
-      if (injectSlider) {
-        refControls.current
-          .dollyTo(zoomSlider, false)
-          .catch((error) => console.log(error));
-        updateSlider(refControls.current.distance);
-      }
+      refControls.current
+        .dollyTo(zoomSlider, false)
+        .catch((error) => console.log(error));
+      updateSlider(refControls.current.distance);
     }
-    // console.log(delta);
   });
 
-  // Add event listener to camera controls to update zoom slider
+  // Update the zoom slider when the camera comes to rest
   useEffect(() => {
-    let listenerRef: CameraControls | null;
-    if (refControls.current) {
-      listenerRef = refControls.current;
-      refControls.current.addEventListener('rest', () => {
-        if (
-          refControls.current &&
-          refControls.current.distance !== zoomSlider
-        ) {
-          updateSlider(refControls.current.distance);
-        }
-      });
-    }
-    return () => {
-      if (listenerRef) {
-        listenerRef.removeAllEventListeners();
+    const controls = refControls.current;
+    if (!controls) return;
+    const onRest = () => {
+      const { zoomSlider, updateSlider } = useCameraZoom.getState();
+      if (controls.distance !== zoomSlider) {
+        updateSlider(controls.distance);
       }
     };
-  }, [updateSlider, zoomSlider]);
+    controls.addEventListener('rest', onRest);
+    return () => {
+      controls.removeEventListener('rest', onRest);
+    };
+  }, []);
 
   // On mounted event
   useEffect(() => {
     onMounted();
     if (refGlobe.current) refGlobe.current.visible = true;
-    if (refEarth?.current) refEarth.current.visible = true;
-  }, [onMounted, refEarth]);
+  }, [onMounted]);
 
   function updateText(text: string) {
     if (refText.current) {
@@ -297,8 +222,19 @@ export default function Earth({
     }
   }
 
+  // Hover highlighting is applied directly to the mesh. The material prop
+  // below is the resting state (selected, visited or default).
+  function setCountryMaterial(
+    event: ThreeEvent<PointerEvent>,
+    material: MeshBasicMaterial,
+  ) {
+    if (event.eventObject instanceof Mesh) {
+      event.eventObject.material = material;
+    }
+  }
+
   return (
-    <mesh position={[0, 0, 0]} ref={refEarth || refGlobe} visible={false}>
+    <mesh position={[0, 0, 0]} ref={refGlobe} visible={false}>
       {/* Text 2D */}
       {showCountryText && (
         <Text
@@ -365,146 +301,55 @@ export default function Earth({
 
       {/* Country polygons */}
       {renderCountryPolygons &&
-        countriesProcessed.map((country, index) => {
-          if (country) {
-            const isSelected = selectedCountryAdm0A3 === country.adm0A3;
-            const hasVisit = visitedCountries.has(country.adm0A3);
-            const baseMaterial = hasVisit
-              ? countryMaterialNotHoveredVisited
-              : countryMaterialNotHovered;
+        countries.map((country) => {
+          const isSelected = selectedCountryAdm0A3 === country.adm0A3;
+          const restingMaterial = isSelected
+            ? materials.selected
+            : visitedCountries.has(country.adm0A3)
+              ? materials.notHoveredVisited
+              : materials.notHovered;
 
-            if (country.type === 'Polygon') {
-              return (
-                <mesh
-                  key={`country-${country.adm0A3}`}
-                  name={country.adm0A3}
-                  geometry={country.conicPolygon}
-                  material={baseMaterial}
-                  ref={(currentRef) => {
-                    if (currentRef) refCountries.current[index] = currentRef;
-                  }}
-                  onDoubleClick={(event) => {
-                    event.stopPropagation();
-                    if (enableCountryInteraction) {
-                      updateUrl(country.adm0A3);
-                    }
-                  }}
-                  onPointerEnter={(event) => {
-                    event.stopPropagation();
-                    if (
-                      refCountries.current[index] &&
-                      !isSelected &&
-                      enableCountryInteraction
-                    ) {
-                      refCountries.current[index].material =
-                        countryMaterialHovered;
-                    }
+          return (
+            <mesh
+              key={`country-${country.adm0A3}`}
+              name={country.adm0A3}
+              geometry={country.polygon}
+              material={restingMaterial}
+              onDoubleClick={(event) => {
+                event.stopPropagation();
+                if (enableCountryInteraction) {
+                  updateUrl(country.adm0A3);
+                }
+              }}
+              onPointerEnter={(event) => {
+                event.stopPropagation();
+                if (!isSelected && enableCountryInteraction) {
+                  setCountryMaterial(event, materials.hovered);
+                }
 
-                    // Text 2D
-                    updateText(country.countryName);
-                  }}
-                  onPointerLeave={(event) => {
-                    event.stopPropagation();
-                    if (
-                      refCountries.current[index] &&
-                      enableCountryInteraction
-                    ) {
-                      refCountries.current[index].material = baseMaterial;
-                    }
+                // Text 2D
+                updateText(country.countryName);
+              }}
+              onPointerLeave={(event) => {
+                event.stopPropagation();
+                if (enableCountryInteraction) {
+                  setCountryMaterial(event, restingMaterial);
+                }
 
-                    // Text 2D
-                    updateText('');
-                  }}
-                />
-              );
-            } else if (country.type === 'MultiPolygon') {
-              return (
-                <mesh
-                  key={`country-${country.adm0A3}`}
-                  name={country.adm0A3}
-                  ref={(currentRef) => {
-                    if (currentRef) refCountries.current[index] = currentRef;
-                  }}
-                  onPointerEnter={(event) => {
-                    event.stopPropagation();
-                    if (
-                      refCountries.current[index] &&
-                      !isSelected &&
-                      enableCountryInteraction
-                    ) {
-                      refCountries.current[index].children.forEach((child) => {
-                        if (child instanceof Mesh) {
-                          child.material = countryMaterialHovered;
-                        }
-                      });
-                    }
-                    // Text 2D
-                    updateText(country.countryName);
-                  }}
-                  onPointerLeave={(event) => {
-                    event.stopPropagation();
-                    if (
-                      refCountries.current[index] &&
-                      enableCountryInteraction
-                    ) {
-                      refCountries.current[index].children.forEach((child) => {
-                        if (child instanceof Mesh) {
-                          child.material = baseMaterial;
-                        }
-                      });
-                    }
-                    // Text 2D
-                    updateText('');
-                  }}
-                >
-                  {country.conicPolygons &&
-                    country.conicPolygons.map((conicPolygon) => {
-                      return (
-                        <mesh
-                          key={`country-multi-polygon-${country.adm0A3}-${conicPolygon.uuid}`}
-                          geometry={conicPolygon}
-                          material={baseMaterial}
-                          onDoubleClick={(event) => {
-                            event.stopPropagation();
-                            if (enableCountryInteraction) {
-                              updateUrl(country.adm0A3);
-                            }
-                          }}
-                        />
-                      );
-                    })}
-                </mesh>
-              );
-            } else {
-              return null;
-            }
-          } else {
-            return null;
-          }
+                // Text 2D
+                updateText('');
+              }}
+            />
+          );
         })}
 
-      {/* Country border */}
-      {renderCountryBorders && (
-        <mesh>
-          {countriesProcessed.map((country) => {
-            if (
-              country &&
-              (country.type === 'Polygon' || country.type === 'MultiPolygon')
-            ) {
-              return (
-                <lineSegments
-                  key={`border-${country.countryName}`}
-                  geometry={country.line}
-                >
-                  <lineBasicMaterial color={borderLineColor} />
-                </lineSegments>
-              );
-            } else {
-              return null;
-            }
-          })}
-        </mesh>
+      {/* Country borders, one geometry for all countries */}
+      {renderCountryBorders && borders && (
+        <lineSegments geometry={borders}>
+          <lineBasicMaterial color={borderLineColor} />
+        </lineSegments>
       )}
+
       <CameraControls
         ref={refControls}
         enabled={orbitControlsEnableRotate && orbitControlsEnableZoom}
