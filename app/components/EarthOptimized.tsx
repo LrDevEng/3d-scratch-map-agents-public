@@ -2,11 +2,12 @@
 
 import type { CameraControls as CameraControlsImpl } from '@react-three/drei';
 import { Bvh, CameraControls, Line, Text, useTexture } from '@react-three/drei';
-import { type ThreeEvent, useFrame } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import type { FeatureCollection } from 'geojson';
 import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { Mesh, MeshBasicMaterial } from 'three';
+import { pickCountryMaterial } from '../../util/countryMaterial';
 import {
   buildGlobeGeometry,
   disposeGlobeGeometry,
@@ -222,16 +223,42 @@ export default function Earth({
     }
   }
 
-  // Hover highlighting is applied directly to the mesh. The material prop
-  // below is the resting state (selected, visited or default).
-  function setCountryMaterial(
-    event: ThreeEvent<PointerEvent>,
-    material: MeshBasicMaterial,
-  ) {
-    if (event.eventObject instanceof Mesh) {
-      event.eventObject.material = material;
+  // Country materials are always assigned by reference, never through the
+  // `material` prop: when that prop changes, react-three-fiber copies the new
+  // material into the mesh's current one, and since the materials are shared,
+  // that would recolour every country using it.
+  const countryMeshes = useRef(new Map<string, Mesh>());
+  const hoveredCountry = useRef<string | null>(null);
+
+  function applyCountryMaterial(adm0A3: string) {
+    const mesh = countryMeshes.current.get(adm0A3);
+    if (mesh) {
+      mesh.material = pickCountryMaterial(adm0A3, materials, {
+        selectedAdm0A3: selectedCountryAdm0A3,
+        hoveredAdm0A3: hoveredCountry.current,
+        visitedCountries,
+        enableCountryInteraction,
+      });
     }
   }
+
+  // Update all countries when the selection, visits or materials change
+  useLayoutEffect(() => {
+    for (const [adm0A3, mesh] of countryMeshes.current) {
+      mesh.material = pickCountryMaterial(adm0A3, materials, {
+        selectedAdm0A3: selectedCountryAdm0A3,
+        hoveredAdm0A3: hoveredCountry.current,
+        visitedCountries,
+        enableCountryInteraction,
+      });
+    }
+  }, [
+    selectedCountryAdm0A3,
+    visitedCountries,
+    enableCountryInteraction,
+    materials,
+    countries,
+  ]);
 
   return (
     <mesh position={[0, 0, 0]} ref={refGlobe} visible={false}>
@@ -301,47 +328,45 @@ export default function Earth({
 
       {/* Country polygons */}
       {renderCountryPolygons &&
-        countries.map((country) => {
-          const isSelected = selectedCountryAdm0A3 === country.adm0A3;
-          const restingMaterial = isSelected
-            ? materials.selected
-            : visitedCountries.has(country.adm0A3)
-              ? materials.notHoveredVisited
-              : materials.notHovered;
+        countries.map((country) => (
+          <mesh
+            key={`country-${country.adm0A3}`}
+            name={country.adm0A3}
+            geometry={country.polygon}
+            ref={(mesh) => {
+              if (mesh) {
+                countryMeshes.current.set(country.adm0A3, mesh);
+                applyCountryMaterial(country.adm0A3);
+              } else {
+                countryMeshes.current.delete(country.adm0A3);
+              }
+            }}
+            onDoubleClick={(event) => {
+              event.stopPropagation();
+              if (enableCountryInteraction) {
+                updateUrl(country.adm0A3);
+              }
+            }}
+            onPointerEnter={(event) => {
+              event.stopPropagation();
+              hoveredCountry.current = country.adm0A3;
+              applyCountryMaterial(country.adm0A3);
 
-          return (
-            <mesh
-              key={`country-${country.adm0A3}`}
-              name={country.adm0A3}
-              geometry={country.polygon}
-              material={restingMaterial}
-              onDoubleClick={(event) => {
-                event.stopPropagation();
-                if (enableCountryInteraction) {
-                  updateUrl(country.adm0A3);
-                }
-              }}
-              onPointerEnter={(event) => {
-                event.stopPropagation();
-                if (!isSelected && enableCountryInteraction) {
-                  setCountryMaterial(event, materials.hovered);
-                }
+              // Text 2D
+              updateText(country.countryName);
+            }}
+            onPointerLeave={(event) => {
+              event.stopPropagation();
+              if (hoveredCountry.current === country.adm0A3) {
+                hoveredCountry.current = null;
+              }
+              applyCountryMaterial(country.adm0A3);
 
-                // Text 2D
-                updateText(country.countryName);
-              }}
-              onPointerLeave={(event) => {
-                event.stopPropagation();
-                if (enableCountryInteraction) {
-                  setCountryMaterial(event, restingMaterial);
-                }
-
-                // Text 2D
-                updateText('');
-              }}
-            />
-          );
-        })}
+              // Text 2D
+              updateText('');
+            }}
+          />
+        ))}
 
       {/* Country borders, one geometry for all countries */}
       {renderCountryBorders && borders && (
