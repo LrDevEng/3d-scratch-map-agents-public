@@ -40,7 +40,7 @@ export default async function Followers() {
   return (
     <div className="flex flex-col h-full">
       <div
-        className="relative pt-24 flex w-full flex-col items-center px-8 flex-grow"
+        className="relative pt-12 pb-8 lg:pt-24 lg:pb-0 flex w-full flex-col items-center px-4 sm:px-8 flex-grow"
         style={{
           backgroundImage: "url('/images/bg-image.webp')",
           backgroundSize: '700px 700px',
@@ -48,7 +48,7 @@ export default async function Followers() {
         }}
       >
         {/* <FollowerUpdates currentUserId={user.id} /> */}
-        <div className="mb-8">
+        <div className="mb-8 max-w-full">
           <h2 className="mb-4 text-center">Search friends</h2>
           <SearchFollowers
             followingIds={[
@@ -57,7 +57,7 @@ export default async function Followers() {
             ]}
           />
         </div>
-        <div>
+        <div className="w-full lg:w-auto">
           <FollowingAccepted followingUsers={followingUsersAccepted} />
           {followingUsersPending.length > 0 && (
             <FollowingPending followingUsers={followingUsersPending} />

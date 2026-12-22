@@ -6,9 +6,14 @@ import {
   PerformanceMonitor,
   Preload,
 } from '@react-three/drei';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useThree } from '@react-three/fiber';
 import dynamic from 'next/dynamic';
 import { type FunctionComponent, Suspense, useEffect, useRef } from 'react';
+import {
+  cameraFov,
+  defaultCameraDistance,
+  getHeroTextScale,
+} from '../../util/globeCamera';
 import { useSpaceRef } from '../stores/useSpace';
 import { type Props as EarthProps } from './EarthOptimized';
 import HeroText from './HeroText';
@@ -22,12 +27,36 @@ export type Props = {
   earthProps: EarthProps;
   showHeroText?: boolean;
   rotateStars?: boolean;
+  paused?: boolean;
 };
+
+// Shrinks the hero text on narrow canvases, so it is never cut off
+function Hero() {
+  const scale = useThree(({ size }) =>
+    getHeroTextScale(size.width / size.height),
+  );
+
+  return (
+    <group position={[0, 0, 2.5]} scale={scale}>
+      <HeroText
+        text="Terra Scratch"
+        position={[-2.25, 0.9, 0]}
+        fontSize={0.5}
+      />
+      <HeroText
+        text="start your journey today"
+        position={[-2, 0, 0]}
+        fontSize={0.25}
+      />
+    </group>
+  );
+}
 
 export default function Space({
   earthProps,
   showHeroText = true,
   rotateStars = true,
+  paused = false,
 }: Props) {
   const starRadius = 15;
   const spaceRef = useSpaceRef((state) => state.spaceRef);
@@ -45,7 +74,9 @@ export default function Space({
       ref={spaceRef || localSpaceRef}
       className="cursor-pointer select-none"
       gl={{ powerPreference: 'high-performance' }}
-      camera={{ position: [0, 0, 5] }}
+      camera={{ position: [0, 0, defaultCameraDistance], fov: cameraFov }}
+      // Stop rendering while the canvas is covered, to save battery
+      frameloop={paused ? 'never' : 'always'}
     >
       <PerformanceMonitor>
         <AdaptiveEvents />
@@ -54,16 +85,7 @@ export default function Space({
         {/* Hero text and earth load independently, so the earth never waits for the hero text */}
         {showHeroText && (
           <Suspense fallback={null}>
-            <HeroText
-              text="Terra Scratch"
-              position={[-2.25, 0.9, 2.5]}
-              fontSize={0.5}
-            />
-            <HeroText
-              text="start your journey today"
-              position={[-2, 0, 2.5]}
-              fontSize={0.25}
-            />
+            <Hero />
           </Suspense>
         )}
         <Suspense fallback={null}>

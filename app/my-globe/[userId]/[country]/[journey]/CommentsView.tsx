@@ -1,13 +1,12 @@
 'use client';
 
-import data from '@emoji-mart/data';
-import Picker from '@emoji-mart/react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { type UserComment } from '../../../../../migrations/00007-createTableComments';
 import type { CommentResponseBodyCud } from '../../../../api/comments/[journeyUserId]/route';
+import EmojiPicker from '../../../../components/EmojiPicker';
 
 type Props = {
   diaryId: number;
@@ -30,7 +29,7 @@ export default function CommentsView({
         return (
           <div
             key={`comment-${diaryComment.id}`}
-            className="chat chat-start px-4"
+            className="chat chat-start px-0 sm:px-4"
           >
             <div className="chat-image avatar">
               <div className="w-10 rounded-full ">
@@ -55,7 +54,7 @@ export default function CommentsView({
                 {diaryComment.createdAt.toLocaleTimeString()}
               </time>
             </div>
-            <div className="chat-bubble chat-bubble-primary">
+            <div className="chat-bubble chat-bubble-primary break-words">
               {diaryComment.post}
             </div>
             <div className="chat-footer mt-1 ml-2">
@@ -125,15 +124,12 @@ export default function CommentsView({
         </button>
 
         {showEmojiPicker && (
-          <div className="absolute left-[0.5rem] top-[-28rem] z-50">
-            <Picker
-              data={data}
-              onEmojiSelect={(emoji: { native: string }) => {
-                setPost((prev) => prev + emoji.native);
-                setShowEmojiPicker(false);
-              }}
-            />
-          </div>
+          <EmojiPicker
+            onSelect={(emoji) => {
+              setPost((prev) => prev + emoji);
+              setShowEmojiPicker(false);
+            }}
+          />
         )}
       </form>
     </div>

@@ -52,18 +52,19 @@ export default function UserInfo({ user }: Props) {
             <tbody>
               <tr>
                 <td className="pt-4">Email:</td>
-                <td className="pl-8 pt-4">
+                <td className="pl-4 pt-4 sm:pl-8">
                   <input
                     placeholder="Email"
                     value={email}
                     onChange={(event) => setEmail(event.currentTarget.value)}
                     required
+                    className="w-full"
                   />
                 </td>
               </tr>
               <tr>
                 <td className="pt-4">Name:</td>
-                <td className="pl-8 pt-4">
+                <td className="pl-4 pt-4 sm:pl-8">
                   <input
                     placeholder="Name"
                     value={givenName}
@@ -71,12 +72,13 @@ export default function UserInfo({ user }: Props) {
                       setGivenName(event.currentTarget.value)
                     }
                     required
+                    className="w-full"
                   />
                 </td>
               </tr>
               <tr>
                 <td className="pt-4">Surname:</td>
-                <td className="pl-8 pt-4">
+                <td className="pl-4 pt-4 sm:pl-8">
                   <input
                     placeholder="Surname"
                     value={familyName}
@@ -84,12 +86,13 @@ export default function UserInfo({ user }: Props) {
                       setFamilyName(event.currentTarget.value)
                     }
                     required
+                    className="w-full"
                   />
                 </td>
               </tr>
             </tbody>
           </table>
-          <div className="ml-4 flex flex-col justify-center">
+          <div className="ml-2 flex flex-col sm:ml-4 justify-center">
             <SaveButton />
             <CloseButton
               onClick={(event) => {
@@ -111,19 +114,19 @@ export default function UserInfo({ user }: Props) {
           <tbody>
             <tr>
               <td className="pt-4">Email:</td>
-              <td className="pl-8 pt-4">{user.email}</td>
+              <td className="break-all pl-4 pt-4 sm:pl-8">{user.email}</td>
             </tr>
             <tr>
               <td className="pt-4">Name:</td>
-              <td className="pl-8 pt-4">{user.givenName}</td>
+              <td className="break-all pl-4 pt-4 sm:pl-8">{user.givenName}</td>
             </tr>
             <tr>
               <td className="pt-4">Surname:</td>
-              <td className="pl-8 pt-4">{user.familyName}</td>
+              <td className="break-all pl-4 pt-4 sm:pl-8">{user.familyName}</td>
             </tr>
           </tbody>
         </table>
-        <div className="ml-4">
+        <div className="ml-2 sm:ml-4">
           <EditButton onClick={() => setEdit(true)} />
         </div>
       </div>

@@ -110,7 +110,7 @@ export default function RegisterLogIn({ isLogIn = false, returnTo }: Props) {
                   <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12.735 14c.618 0 1.093-.561.872-1.139a6.002 6.002 0 0 0-11.215 0c-.22.578.254 1.139.872 1.139h9.47Z" />
                 </svg>
                 <input
-                  className="grow"
+                  className="min-w-0 grow"
                   placeholder="Name"
                   value={givenName}
                   onChange={(event) => setGivenName(event.currentTarget.value)}
@@ -132,7 +132,7 @@ export default function RegisterLogIn({ isLogIn = false, returnTo }: Props) {
                 </svg>
 
                 <input
-                  className="grow"
+                  className="min-w-0 grow"
                   placeholder="Surname"
                   value={familyName}
                   onChange={(event) => setFamilyName(event.currentTarget.value)}
@@ -153,7 +153,7 @@ export default function RegisterLogIn({ isLogIn = false, returnTo }: Props) {
                 <path d="M15 6.954 8.978 9.86a2.25 2.25 0 0 1-1.956 0L1 6.954V11.5A1.5 1.5 0 0 0 2.5 13h11a1.5 1.5 0 0 0 1.5-1.5V6.954Z" />
               </svg>
               <input
-                className="grow"
+                className="min-w-0 grow"
                 placeholder="Email"
                 value={email}
                 onChange={(event) => setEmail(event.currentTarget.value)}
@@ -177,7 +177,7 @@ export default function RegisterLogIn({ isLogIn = false, returnTo }: Props) {
               </svg>
               <input
                 type="password"
-                className="grow"
+                className="min-w-0 grow"
                 placeholder="Password"
                 value={password}
                 onChange={(event) => setPassword(event.currentTarget.value)}
@@ -202,7 +202,7 @@ export default function RegisterLogIn({ isLogIn = false, returnTo }: Props) {
                 </svg>
                 <input
                   type="password"
-                  className="grow"
+                  className="min-w-0 grow"
                   placeholder="Repeat password"
                   value={passwordRepeat}
                   onChange={(event) =>

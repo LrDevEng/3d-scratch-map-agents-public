@@ -17,6 +17,13 @@ body {
 @layer base {
   :root {
     --radius: 0.5rem;
+    --nav-height: 4rem;
+  }
+
+  @media (min-width: 768px) {
+    :root {
+      --nav-height: 5rem;
+    }
   }
 }
 

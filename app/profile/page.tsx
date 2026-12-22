@@ -19,7 +19,7 @@ export default async function Profile() {
   return (
     <div className="flex flex-col h-full">
       <div
-        className="relative px-8 pt-24 flex flex-col items-center flex-grow"
+        className="relative px-4 pt-12 sm:px-8 lg:pt-24 flex flex-col items-center flex-grow"
         style={{
           backgroundImage: "url('/images/bg-image.webp')",
           backgroundSize: '700px 700px',
@@ -27,7 +27,7 @@ export default async function Profile() {
         }}
       >
         <ProfilePicture profileImgSrc={profileImgSrc} />
-        <div>
+        <div className="max-w-full">
           <UserInfo user={user} />
           <div className="mt-8">
             <Logout />

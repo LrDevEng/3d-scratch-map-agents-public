@@ -59,7 +59,7 @@ export default function SearchFollowers({ followingIds }: Props) {
         />
       </form>
       {foundUsers && foundUsers.length > 0 && (
-        <table className="mt-4">
+        <table className="mt-4 max-w-full">
           <tbody>
             {foundUsers.map((foundUser) => {
               return (
@@ -80,8 +80,8 @@ export default function SearchFollowers({ followingIds }: Props) {
                     </div>
                   </td>
                   <td className="px-4 py-2">{foundUser.givenName}</td>
-                  <td className="py-2">{foundUser.email}</td>
-                  <td className="px-4 py-2">
+                  <td className="break-all py-2">{foundUser.email}</td>
+                  <td className="py-2 sm:px-4">
                     <button
                       className="btn btn-ghost"
                       onClick={async () => {

@@ -7,6 +7,8 @@ import { useParams, useRouter } from 'next/navigation';
 import { type FunctionComponent, useState } from 'react';
 import type { FollowingUser } from '../../../migrations/00000-createTableUsers';
 import { parseGenitive } from '../../../util/parsers';
+import { compactLayoutQuery, useMediaQuery } from '../../../util/useMediaQuery';
+import type { TappedCountry } from '../../components/EarthOptimized';
 import { type Props as SpaceProps } from '../../components/Space';
 import {
   useAutoRotateGlobe,
@@ -56,6 +58,8 @@ export default function UserGlobe({
 
   // State
   const [isLoading, setIsLoading] = useState(true);
+  const [showControls, setShowControls] = useState(false);
+  const [tappedCountry, setTappedCountry] = useState<TappedCountry>();
   const globeRotation = useAutoRotateGlobe((state) => state.rotate);
   const updateGlobeRotation = useAutoRotateGlobe((state) => state.update);
   const starRotation = useAutoRotateStars((state) => state.rotate);
@@ -67,11 +71,12 @@ export default function UserGlobe({
 
   // Derived state
   const selected = selectedCountryAdm0A3?.length === 3;
-  const dropDownWidth = selected ? 'w-full' : 'w-[30vw]';
+  const dropDownWidth = selected ? 'w-full' : 'w-full lg:w-[30vw]';
+  const isCompact = useMediaQuery(compactLayoutQuery);
 
   return (
     <div className="flex h-full w-full">
-      <div className="h-[calc(100vh-5rem)] min-h-[300px] w-full bg-[#0f0f0f]">
+      <div className="h-[calc(100dvh-var(--nav-height))] lg:min-h-[300px] w-full bg-[#0f0f0f]">
         <Space
           earthProps={{
             countryData: countryData,
@@ -81,6 +86,8 @@ export default function UserGlobe({
             orbitControlsEnableRotate: true,
             showCountryText: true,
             enableCountryInteraction: true,
+            tappedCountryAdm0A3: tappedCountry?.adm0A3,
+            onCountryTap: setTappedCountry,
             onMounted: () => {
               console.log('UserGlobe mounted');
               setIsLoading(false);
@@ -88,6 +95,8 @@ export default function UserGlobe({
           }}
           showHeroText={false}
           rotateStars={starRotation}
+          // On small screens the country page covers the globe
+          paused={isCompact && selected}
         />
 
         {isLoading && (
@@ -96,14 +105,15 @@ export default function UserGlobe({
           </div>
         )}
       </div>
-      <div className="absolute right-0 top-0 z-50">
+      <div className="absolute left-16 right-0 top-0 z-50 lg:left-auto">
         <div className={`flex items-center ${dropDownWidth}`}>
           <div className="flex w-full justify-end">
             <select
               data-test-id="my-globe-page-country-dropdown"
-              className="select select-bordered mx-8 my-4 w-[25vw] min-w-fit"
+              className="select select-bordered m-4 w-full min-w-0 text-base lg:mx-8 lg:w-[25vw] lg:min-w-fit lg:text-sm"
               value={selectedCountry.properties?.NAME}
               onChange={(event) => {
+                setTappedCountry(undefined);
                 const dropDownCountry = countryData.features.find(
                   (country) =>
                     country.properties?.NAME === event.currentTarget.value,
@@ -131,8 +141,34 @@ export default function UserGlobe({
           </div>
         </div>
       </div>
-      <div className="absolute left-0 top-0 z-50">
-        <div className="mx-8 my-4 rounded-xl border border-white bg-base-100 px-4 py-4">
+      <div className="pointer-events-none absolute left-0 top-0 z-50">
+        <button
+          className="btn btn-circle pointer-events-auto m-4 border-white bg-base-100 lg:hidden"
+          type="button"
+          aria-label={showControls ? 'Hide globe controls' : 'Globe controls'}
+          aria-expanded={showControls}
+          aria-controls="globe-controls"
+          onClick={() => setShowControls((prev) => !prev)}
+          data-test-id="globe-controls-button"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#ffffff"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+          </svg>
+        </button>
+        <div
+          id="globe-controls"
+          className={`${showControls ? '' : 'max-lg:hidden'} pointer-events-auto mx-4 rounded-xl border border-white bg-base-100 px-4 py-4 lg:mx-8 lg:my-4`}
+        >
           <h3>Control Center</h3>
           <div className="mt-2 flex">
             <div className="mr-4">Zoom:</div>
@@ -168,8 +204,39 @@ export default function UserGlobe({
           </div>
         </div>
       </div>
+      {!selected && !isLoading && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-50 flex justify-center p-4">
+          {tappedCountry ? (
+            <div
+              className="pointer-events-auto flex w-full max-w-sm items-center justify-between rounded-xl border border-white bg-base-100 p-3 pl-4"
+              data-test-id="tapped-country"
+            >
+              <h3 className="min-w-0 truncate" aria-live="polite">
+                {tappedCountry.countryName}
+              </h3>
+              <button
+                className="btn btn-primary ml-4"
+                onClick={() => {
+                  setTappedCountry(undefined);
+                  updateUrl(tappedCountry.adm0A3);
+                }}
+                data-test-id="open-tapped-country-button"
+              >
+                Open
+              </button>
+            </div>
+          ) : (
+            // Only on touch screens, others show country names on hover
+            <div className="hidden rounded-full bg-black/60 px-4 py-1 text-sm [@media(hover:none)]:block">
+              Tap a country to select it
+            </div>
+          )}
+        </div>
+      )}
       {!personalGlobe && followingUser && (
-        <div className="absolute bottom-0 left-0 z-50 flex items-center p-8">
+        <div
+          className={`pointer-events-none absolute left-0 z-40 flex items-center p-4 lg:p-8 ${tappedCountry ? 'bottom-20' : 'bottom-8 lg:bottom-0'}`}
+        >
           <div className="rounded-full border-2 border-white">
             <Image
               className="rounded-full object-contain"

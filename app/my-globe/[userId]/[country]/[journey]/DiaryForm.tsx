@@ -1,13 +1,12 @@
 'use client';
 
-import data from '@emoji-mart/data';
-import Picker from '@emoji-mart/react';
 import dayjs from 'dayjs';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import type { Diary } from '../../../../../migrations/00003-createTableDiaries';
 import DeleteButton from '../../../../components/DeleteButton';
+import EmojiPicker from '../../../../components/EmojiPicker';
 import ImageCarousel from '../../../../components/ImageCarousel';
 import LoadingRing from '../../../../components/LoadingRing';
 import { uploadImage } from './actions';
@@ -126,12 +125,12 @@ export default function DiaryForm({
           setLoading(false);
           router.refresh();
         }}
-        className="card my-8 w-full min-w-[400px] bg-neutral text-neutral-content"
+        className="card my-8 w-full bg-neutral text-neutral-content"
       >
-        <div className="card-body items-center text-center">
+        <div className="card-body items-center max-sm:px-5 text-center">
           {(!imgUrls || imgUrls.length === 0) && <div>Chose image(s)</div>}
           {imgUrls && imgUrls.length > 0 && (
-            <div className="relative h-[150px] w-[450px]">
+            <div className="relative h-[150px] w-full max-w-[450px]">
               <ImageCarousel
                 currentUserId={undefined}
                 diaryImages={undefined}
@@ -149,7 +148,7 @@ export default function DiaryForm({
               type="file"
               multiple
               accept=".jpg, .jpeg, .png, .gif, .webp"
-              className="file-input file-input-primary"
+              className="file-input file-input-primary w-full"
               placeholder="choose diary image(s)"
               onChange={(event) => {
                 const files = event.target.files;
@@ -188,7 +187,7 @@ export default function DiaryForm({
                 <input
                   data-test-id="diary-form-date"
                   type="date"
-                  className="input input-bordered flex-grow"
+                  className="input input-bordered min-w-0 flex-grow"
                   required
                   value={dayjs(startDate).format('YYYY-MM-DD')}
                   onChange={(event) =>
@@ -203,7 +202,7 @@ export default function DiaryForm({
             <textarea
               data-test-id="diary-form-thoughts"
               placeholder="Your thoughts"
-              className="textarea textarea-bordered min-h-40 w-full"
+              className="textarea textarea-bordered text-base lg:text-sm min-h-40 w-full"
               required
               value={thoughts}
               onChange={(event) => setThoughts(event.currentTarget.value)}
@@ -220,15 +219,12 @@ export default function DiaryForm({
             </button>
 
             {showEmojiPicker && (
-              <div className="absolute left-[0.5rem] top-[-28rem] z-50">
-                <Picker
-                  data={data}
-                  onEmojiSelect={(emoji: { native: string }) => {
-                    setThoughts((prev) => prev + emoji.native);
-                    setShowEmojiPicker(false);
-                  }}
-                />
-              </div>
+              <EmojiPicker
+                onSelect={(emoji) => {
+                  setThoughts((prev) => prev + emoji);
+                  setShowEmojiPicker(false);
+                }}
+              />
             )}
           </div>
 
