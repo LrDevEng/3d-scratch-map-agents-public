@@ -34,7 +34,7 @@ export default function CountryOverview({
     <div className="relative mx-4 h-fit w-full min-w-0 sm:mx-8">
       <div className="sticky top-0 z-40 w-fit pb-2 pt-4 lg:static lg:pl-2 lg:pt-6">
         <CloseButton
-          className="btn btn-circle border-none bg-black/60 hover:bg-black/60 lg:bg-transparent lg:hover:bg-transparent"
+          className="btn btn-circle border-none bg-black/80 hover:bg-black/80 lg:bg-transparent lg:hover:bg-transparent"
           aria-label="Back to globe"
           onClick={() => router.push(`/my-globe/${userId}`)}
           data-test-id="close-country-view-button"

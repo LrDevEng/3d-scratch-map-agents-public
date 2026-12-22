@@ -60,7 +60,7 @@ export default function JourneyDetailedView({
     <div className="relative mx-4 h-fit w-full min-w-0 sm:mx-8">
       <div className="sticky top-0 z-40 w-fit pb-2 pt-4 lg:static lg:pl-2 lg:pt-6">
         <CloseButton
-          className="btn btn-circle border-none bg-black/60 hover:bg-black/60 lg:bg-transparent lg:hover:bg-transparent"
+          className="btn btn-circle border-none bg-black/80 hover:bg-black/80 lg:bg-transparent lg:hover:bg-transparent"
           aria-label="Back to globe"
           onClick={() => router.push(`/my-globe/${globeUserId}`)}
         />
@@ -98,7 +98,7 @@ export default function JourneyDetailedView({
               </div>
             </div>
             <h1
-              className="min-h-12 min-w-0 break-words px-14 text-center leading-[3rem] max-sm:text-2xl max-sm:leading-[3rem]"
+              className="min-h-12 min-w-0 break-words px-14 py-2 text-center text-2xl leading-8 sm:text-[1.7rem]"
               data-test-id="journey-details-title"
             >
               {journey.title}

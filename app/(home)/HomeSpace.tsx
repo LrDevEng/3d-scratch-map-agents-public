@@ -18,9 +18,12 @@ export default function HomeSpace({ countryData }: Props) {
   // register and log in forms are visible without scrolling
   const isLandingPage = usePathname() === '/';
 
+  // The canvas sets pointer-events itself, so the class below has to override
+  // it to let swipes on the banner scroll the page
+
   return (
     <div
-      className={`${isLandingPage ? '' : 'hidden lg:block'} pointer-events-none h-[40dvh] min-h-[220px] w-full shrink-0 bg-[#0f0f0f] lg:pointer-events-auto lg:h-[calc(100dvh-var(--nav-height))] lg:min-h-[300px] lg:w-8/12 xl:w-9/12`}
+      className={`${isLandingPage ? '' : 'hidden lg:block'} max-lg:[&_*]:!pointer-events-none h-[40dvh] min-h-[220px] w-full shrink-0 bg-[#0f0f0f] lg:h-[calc(100dvh-var(--nav-height))] lg:min-h-[300px] lg:w-8/12 xl:w-9/12`}
     >
       <Space
         earthProps={{ countryData: countryData }}

@@ -32,7 +32,7 @@ export default async function LogIn({ searchParams }: Props) {
 
   // Show form if session does not exist or is invalid
   return (
-    <div className="flex h-full flex-col overflow-x-hidden border-[#424242] lg:h-[calc(100dvh-var(--nav-height))] lg:min-h-[300px] lg:overflow-y-auto lg:border-l-2 bg-[url('/images/bg-image.webp')] bg-contain">
+    <div className="flex flex-grow flex-col border-[#424242] lg:h-[calc(100dvh-var(--nav-height))] lg:min-h-[300px] lg:overflow-y-auto lg:overflow-x-hidden lg:border-l-2 bg-[url('/images/bg-image.webp')] bg-contain">
       <div className="flex flex-grow flex-col items-center justify-evenly px-4 sm:px-8 lg:px-4 xl:px-8">
         <RegisterLogIn isLogIn={true} returnTo={returnTo} />
       </div>

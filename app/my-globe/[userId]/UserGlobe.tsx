@@ -110,7 +110,7 @@ export default function UserGlobe({
           <div className="flex w-full justify-end">
             <select
               data-test-id="my-globe-page-country-dropdown"
-              className="select select-bordered m-4 w-full min-w-0 text-base lg:mx-8 lg:w-[25vw] lg:min-w-fit lg:text-sm"
+              className="select select-bordered m-4 w-full min-w-0 max-w-sm text-base lg:mx-8 lg:w-[25vw] lg:min-w-fit lg:max-w-none lg:text-sm"
               value={selectedCountry.properties?.NAME}
               onChange={(event) => {
                 setTappedCountry(undefined);

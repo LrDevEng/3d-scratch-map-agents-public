@@ -125,6 +125,7 @@ export default function CommentsView({
 
         {showEmojiPicker && (
           <EmojiPicker
+            onClose={() => setShowEmojiPicker(false)}
             onSelect={(emoji) => {
               setPost((prev) => prev + emoji);
               setShowEmojiPicker(false);

@@ -220,6 +220,7 @@ export default function DiaryForm({
 
             {showEmojiPicker && (
               <EmojiPicker
+                onClose={() => setShowEmojiPicker(false)}
                 onSelect={(emoji) => {
                   setThoughts((prev) => prev + emoji);
                   setShowEmojiPicker(false);

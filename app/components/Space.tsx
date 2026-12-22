@@ -75,8 +75,10 @@ export default function Space({
       className="cursor-pointer select-none"
       gl={{ powerPreference: 'high-performance' }}
       camera={{ position: [0, 0, defaultCameraDistance], fov: cameraFov }}
-      // Stop rendering while the canvas is covered, to save battery
-      frameloop={paused ? 'never' : 'always'}
+      // Stop the render loop while the canvas is covered, to save battery. Not
+      // 'never', which can still run one frame with a huge delta that makes the
+      // globe jump.
+      frameloop={paused ? 'demand' : 'always'}
     >
       <PerformanceMonitor>
         <AdaptiveEvents />

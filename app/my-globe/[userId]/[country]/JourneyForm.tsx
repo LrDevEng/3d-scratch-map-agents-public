@@ -285,6 +285,7 @@ export default function JourneyForm({
 
             {showEmojiPicker && (
               <EmojiPicker
+                onClose={() => setShowEmojiPicker(false)}
                 onSelect={(emoji) => {
                   setSummary((prev) => prev + emoji);
                   setShowEmojiPicker(false);
