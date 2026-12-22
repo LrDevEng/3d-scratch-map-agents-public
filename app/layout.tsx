@@ -25,8 +25,8 @@ export default function RootLayout({
   return (
     <html data-theme="forest" className="dark" lang="en">
       <body className={quicksand.className}>
-        <div className="flex h-screen flex-col">
-          <header>
+        <div className="flex h-dvh flex-col">
+          <header className="relative z-[80]">
             <NavBar />
           </header>
           <main className="flex-grow">{children}</main>

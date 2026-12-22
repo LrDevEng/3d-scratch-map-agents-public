@@ -9,9 +9,11 @@ export default async function HomeLayout({
   const countryData = await getCountries();
 
   return (
-    <div className="flex h-full w-full">
+    <div className="flex h-full w-full flex-col lg:flex-row">
       <HomeSpace countryData={countryData} />
-      <div className="w-3/12">{children}</div>
+      <div className="flex w-full flex-grow flex-col lg:block lg:w-4/12 lg:flex-grow-0 xl:w-3/12">
+        {children}
+      </div>
     </div>
   );
 }

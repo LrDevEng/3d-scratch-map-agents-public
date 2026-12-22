@@ -57,11 +57,15 @@ export default function JourneyDetailedView({
   }, [diaries]);
 
   return (
-    <div className="relative mx-8 w-full">
-      <div className="sticky z-40 w-full pb-2 pl-2 pt-6">
-        <CloseButton onClick={() => router.push(`/my-globe/${globeUserId}`)} />
+    <div className="relative mx-4 h-fit w-full min-w-0 sm:mx-8">
+      <div className="sticky top-0 z-40 w-fit pb-2 pt-4 lg:static lg:pl-2 lg:pt-6">
+        <CloseButton
+          className="btn btn-circle border-none bg-black/80 hover:bg-black/80 lg:bg-transparent lg:hover:bg-transparent"
+          aria-label="Back to globe"
+          onClick={() => router.push(`/my-globe/${globeUserId}`)}
+        />
       </div>
-      <div className="mt-24 w-full">
+      <div className="mt-2 w-full pb-4 lg:mt-24 lg:pb-0">
         <div className="relative">
           <div className="absolute z-0 h-full w-full rounded-2xl opacity-60">
             {journey.imageUrl ? (
@@ -93,19 +97,24 @@ export default function JourneyDetailedView({
                 />
               </div>
             </div>
-            <h1 className="w-fit" data-test-id="journey-details-title">
+            <h1
+              className="min-h-12 min-w-0 break-words px-14 py-2 text-center text-2xl leading-8 sm:text-[1.7rem]"
+              data-test-id="journey-details-title"
+            >
               {journey.title}
             </h1>
           </div>
-          <div className="relative z-10 flex justify-between bg-black bg-opacity-50 pt-2">
-            <div className="pl-4">From: {journey.dateStart.toDateString()}</div>
-            <div className="pr-4">To: {journey.dateEnd.toDateString()}</div>
+          <div className="relative z-10 flex flex-wrap justify-between gap-x-4 bg-black bg-opacity-50 px-4 pt-2">
+            <div>From: {journey.dateStart.toDateString()}</div>
+            <div>To: {journey.dateEnd.toDateString()}</div>
           </div>
           <div className="relative z-10">
             <HorizontalDivider />
           </div>
           <div className="relative z-10 flex bg-black bg-opacity-50 pb-4 pt-4">
-            <div className="mx-8 text-justify">{journey.summary}</div>
+            <div className="mx-4 min-w-0 break-words sm:mx-8 sm:text-justify">
+              {journey.summary}
+            </div>
           </div>
         </div>
         <h2 className="mt-8 text-center">Diaries</h2>

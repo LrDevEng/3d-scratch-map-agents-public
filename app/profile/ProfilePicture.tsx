@@ -59,7 +59,7 @@ export default function ProfilePicture({ profileImgSrc }: Props) {
           <input
             type="file"
             accept=".jpg, .jpeg, .png, .gif, .webp"
-            className="file-input file-input-primary"
+            className="file-input file-input-primary w-full"
             placeholder="choose title image"
             onChange={(event) => {
               const file = event.target.files
@@ -82,7 +82,7 @@ export default function ProfilePicture({ profileImgSrc }: Props) {
 
   return (
     <div className="flex items-center">
-      <div className="duration-250 relative h-[200px] w-[200px] rounded-full border-2 border-white">
+      <div className="duration-250 relative h-[150px] w-[150px] sm:h-[200px] sm:w-[200px] rounded-full border-2 border-white">
         <Image
           className="rounded-full object-contain"
           src={profileImgSrc}

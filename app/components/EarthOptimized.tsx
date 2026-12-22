@@ -2,12 +2,16 @@
 
 import type { CameraControls as CameraControlsImpl } from '@react-three/drei';
 import { Bvh, CameraControls, Line, Text, useTexture } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
+import { type ThreeEvent, useFrame, useStore } from '@react-three/fiber';
 import type { FeatureCollection } from 'geojson';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { Mesh, MeshBasicMaterial } from 'three';
 import { pickCountryMaterial } from '../../util/countryMaterial';
+import {
+  defaultCameraDistance,
+  getGlobeCameraDistance,
+} from '../../util/globeCamera';
 import {
   buildGlobeGeometry,
   disposeGlobeGeometry,
@@ -44,8 +48,15 @@ export type Props = {
   rotateSelf?: boolean;
   showCountryText?: boolean;
   enableCountryInteraction?: boolean;
+  tappedCountryAdm0A3?: string;
+  onCountryTap?: (country: TappedCountry | undefined) => void;
   onMounted?: () => void;
 };
+
+export type TappedCountry = { adm0A3: string; countryName: string };
+
+// Movement in pixels up to which a touch counts as a tap and not as a drag
+const maxTapMovement = 10;
 
 const noVisitedCountries = new Set<string>();
 
@@ -79,6 +90,8 @@ export default function Earth({
   rotateSelf = true,
   showCountryText = false,
   enableCountryInteraction = false,
+  tappedCountryAdm0A3,
+  onCountryTap,
   onMounted = () => {
     console.log('Earth mounted.');
   },
@@ -210,6 +223,31 @@ export default function Earth({
     };
   }, []);
 
+  // Keep the whole globe visible on narrow canvases, until the user zooms
+  const store = useStore();
+  useEffect(() => {
+    if (!orbitControlsEnableZoom) return;
+    let fittedDistance = defaultCameraDistance;
+    const fitGlobe = () => {
+      const controls = refControls.current;
+      const { width, height } = store.getState().size;
+      if (!controls || Math.abs(controls.distance - fittedDistance) > 0.01) {
+        return;
+      }
+      fittedDistance = getGlobeCameraDistance(width / height);
+      if (controls.distance !== fittedDistance) {
+        controls
+          .dollyTo(fittedDistance, false)
+          .catch((error) => console.log(error));
+        useCameraZoom.getState().updateSlider(fittedDistance);
+      }
+    };
+    fitGlobe();
+    return store.subscribe((state, previousState) => {
+      if (state.size !== previousState.size) fitGlobe();
+    });
+  }, [store, orbitControlsEnableZoom]);
+
   // On mounted event
   useEffect(() => {
     onMounted();
@@ -230,12 +268,40 @@ export default function Earth({
   const countryMeshes = useRef(new Map<string, Mesh>());
   const hoveredCountry = useRef<string | null>(null);
 
+  // Touch screens have neither hover nor a reliable double click: the first
+  // tap on a country highlights it, a second tap opens it
+  const pointerType = useRef('mouse');
+  const rememberPointerType = (event: ThreeEvent<PointerEvent>) => {
+    pointerType.current = event.pointerType;
+  };
+
+  function handleTap(
+    event: ThreeEvent<MouseEvent>,
+    country: TappedCountry | undefined,
+  ) {
+    // Stop here, so countries on the far side of the globe are not tapped
+    event.stopPropagation();
+    if (
+      !enableCountryInteraction ||
+      pointerType.current !== 'touch' ||
+      event.delta > maxTapMovement
+    ) {
+      return;
+    }
+    if (country && country.adm0A3 === tappedCountryAdm0A3) {
+      onCountryTap?.(undefined);
+      updateUrl(country.adm0A3);
+    } else {
+      onCountryTap?.(country);
+    }
+  }
+
   function applyCountryMaterial(adm0A3: string) {
     const mesh = countryMeshes.current.get(adm0A3);
     if (mesh) {
       mesh.material = pickCountryMaterial(adm0A3, materials, {
         selectedAdm0A3: selectedCountryAdm0A3,
-        hoveredAdm0A3: hoveredCountry.current,
+        hoveredAdm0A3: hoveredCountry.current ?? tappedCountryAdm0A3 ?? null,
         visitedCountries,
         enableCountryInteraction,
       });
@@ -247,13 +313,14 @@ export default function Earth({
     for (const [adm0A3, mesh] of countryMeshes.current) {
       mesh.material = pickCountryMaterial(adm0A3, materials, {
         selectedAdm0A3: selectedCountryAdm0A3,
-        hoveredAdm0A3: hoveredCountry.current,
+        hoveredAdm0A3: hoveredCountry.current ?? tappedCountryAdm0A3 ?? null,
         visitedCountries,
         enableCountryInteraction,
       });
     }
   }, [
     selectedCountryAdm0A3,
+    tappedCountryAdm0A3,
     visitedCountries,
     enableCountryInteraction,
     materials,
@@ -307,12 +374,15 @@ export default function Earth({
       <Bvh firstHitOnly>
         <mesh
           rotation={[0, -Math.PI / 2, 0]}
+          onPointerDown={rememberPointerType}
+          onClick={(event) => handleTap(event, undefined)}
           onDoubleClick={(event) => {
             event.stopPropagation();
           }}
           onPointerMissed={() => {
             if (enableCountryInteraction) {
-              updateUrl('');
+              onCountryTap?.(undefined);
+              if (selectedCountryAdm0A3) updateUrl('');
             }
           }}
           onPointerEnter={(event) => {
@@ -341,14 +411,22 @@ export default function Earth({
                 countryMeshes.current.delete(country.adm0A3);
               }
             }}
+            onPointerDown={rememberPointerType}
+            onClick={(event) =>
+              handleTap(event, {
+                adm0A3: country.adm0A3,
+                countryName: country.countryName,
+              })
+            }
             onDoubleClick={(event) => {
               event.stopPropagation();
-              if (enableCountryInteraction) {
+              if (enableCountryInteraction && pointerType.current !== 'touch') {
                 updateUrl(country.adm0A3);
               }
             }}
             onPointerEnter={(event) => {
               event.stopPropagation();
+              if (event.pointerType === 'touch') return;
               hoveredCountry.current = country.adm0A3;
               applyCountryMaterial(country.adm0A3);
 

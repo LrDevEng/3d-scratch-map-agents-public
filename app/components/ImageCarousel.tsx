@@ -31,12 +31,12 @@ export default function ImageCarousel({
   const [currentImgIdx, setCurrentImgIdx] = useState(0);
   const [fullScreen, setFullScreen] = useState(false);
   const fullScreenClassesMain = fullScreen
-    ? 'fixed left-0 bottom-0 z-50 h-[calc(100vh-5rem)] py-8'
-    : '';
+    ? 'fixed left-0 bottom-0 z-50 h-[calc(100dvh-var(--nav-height))] py-8'
+    : 'relative';
   const fullScreenClassesImg = fullScreen ? 'h-full' : height;
   const fullScreenClassesButton = fullScreen
     ? 'bg-black rounded-full border-2 border-white'
-    : '';
+    : 'bg-black/60 rounded-full sm:bg-transparent';
   const imgUrls = diaryImages
     ? diaryImages.map((diaryImage) => diaryImage.imageUrl)
     : previewUrls;
@@ -49,7 +49,8 @@ export default function ImageCarousel({
 
   return (
     <div className={`flex w-full items-center ${fullScreenClassesMain}`}>
-      <div className="flex w-14 justify-center">
+      {/* The arrows overlap the image on phones and sit next to it otherwise */}
+      <div className="absolute left-0 z-10 flex w-14 justify-center sm:static">
         <div className={`w-fit ${fullScreenClassesButton}`}>
           {currentImgIdx > 0 && (
             <BackwardsButton
@@ -114,7 +115,7 @@ export default function ImageCarousel({
           />
         )}
       </div>
-      <div className="flex w-14 justify-center">
+      <div className="absolute right-0 z-10 flex w-14 justify-center sm:static">
         <div className={`w-fit ${fullScreenClassesButton}`}>
           {((diaryImages && currentImgIdx < diaryImages.length - 1) ||
             (previewUrls && currentImgIdx < previewUrls.length - 1)) && (

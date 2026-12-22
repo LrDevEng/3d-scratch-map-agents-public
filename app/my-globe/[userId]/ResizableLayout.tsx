@@ -51,6 +51,8 @@ export default function ResizableLayout({
           minSize={50}
           maxSize={70}
           defaultSize={50}
+          // Next to the globe on large screens, on top of it on small ones
+          className="max-lg:absolute max-lg:inset-0 max-lg:z-[70]"
         >
           {children}
         </Panel>

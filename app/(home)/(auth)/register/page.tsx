@@ -31,8 +31,8 @@ export default async function Register({ searchParams }: Props) {
   }
 
   return (
-    <div className="flex flex-col overflow-y-auto overflow-x-hidden h-[calc(100vh-5rem)] min-h-[300px] border-l-2 border-[#424242] bg-[url('/images/bg-image.webp')] bg-contain">
-      <div className="flex flex-grow flex-col items-center justify-evenly px-8 ">
+    <div className="flex flex-grow flex-col border-[#424242] lg:h-[calc(100dvh-var(--nav-height))] lg:min-h-[300px] lg:overflow-y-auto lg:overflow-x-hidden lg:border-l-2 bg-[url('/images/bg-image.webp')] bg-contain">
+      <div className="flex flex-grow flex-col items-center justify-evenly px-4 sm:px-8 lg:px-4 xl:px-8">
         <RegisterLogIn returnTo={returnTo} />
       </div>
       <Footer />

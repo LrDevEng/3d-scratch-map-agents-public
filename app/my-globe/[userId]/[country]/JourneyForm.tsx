@@ -1,7 +1,5 @@
 'use client';
 
-import data from '@emoji-mart/data';
-import Picker from '@emoji-mart/react';
 import dayjs from 'dayjs';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -9,6 +7,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { type Journey } from '../../../../migrations/00002-createTableJourneys';
 import DeleteButton from '../../../components/DeleteButton';
+import EmojiPicker from '../../../components/EmojiPicker';
 import LoadingRing from '../../../components/LoadingRing';
 import { maxAiPromptLength } from '../../../../util/validation';
 import { askGemini, uploadImage } from './actions';
@@ -123,7 +122,7 @@ export default function JourneyForm({
         }}
         className="card mx-auto my-8 w-full min-w-32 max-w-[1000px] bg-neutral text-neutral-content"
       >
-        <div className="card-body items-center text-center">
+        <div className="card-body items-center max-sm:px-5 text-center">
           {!imgUrl && <div>Chose title image</div>}
           {imgUrl && (
             <div className="relative h-[150px] w-full">
@@ -140,7 +139,7 @@ export default function JourneyForm({
             <input
               type="file"
               accept=".jpg, .jpeg, .png, .gif, .webp"
-              className="file-input file-input-primary"
+              className="file-input file-input-primary w-full"
               placeholder="choose title image"
               onChange={(event) => {
                 const file = event.target.files
@@ -166,16 +165,16 @@ export default function JourneyForm({
               onChange={(event) => setTitle(event.currentTarget.value)}
             />
           </div>
-          <div className="flex w-full">
+          <div className="flex w-full flex-col sm:flex-row lg:flex-col xl:flex-row">
             <div className="form-control mt-2 w-full">
               <label className="label flex">
-                <div className="label-text mx-4 text-left text-neutral-content">
+                <div className="label-text mx-4 w-10 text-left text-neutral-content">
                   From
                 </div>
                 <input
                   data-test-id="journey-form-start-date"
                   type="date"
-                  className="input input-bordered flex-grow"
+                  className="input input-bordered min-w-0 flex-grow"
                   required
                   value={dayjs(startDate).format('YYYY-MM-DD')}
                   onChange={(event) =>
@@ -187,13 +186,13 @@ export default function JourneyForm({
 
             <div className="form-control mt-2 w-full">
               <label className="label flex">
-                <div className="label-text mx-4 text-left text-neutral-content">
+                <div className="label-text mx-4 w-10 text-left text-neutral-content">
                   To
                 </div>
                 <input
                   data-test-id="journey-form-end-date"
                   type="date"
-                  className="input input-bordered flex-grow"
+                  className="input input-bordered min-w-0 flex-grow"
                   required
                   value={dayjs(endDate).format('YYYY-MM-DD')}
                   onChange={(event) =>
@@ -222,7 +221,7 @@ export default function JourneyForm({
 
           {aiSupport && (
             <div className="form-control mt-2 w-full">
-              <div className="label flex items-center">
+              <div className="label flex flex-wrap items-center">
                 <div className="label-text mx-4 text-left text-neutral-content flex-1">
                   Enter buzz words for the AI generator:
                 </div>
@@ -251,7 +250,7 @@ export default function JourneyForm({
                   data-test-id="journey-form-ai-buzz-words"
                   disabled={loadingAi}
                   placeholder="Buzz words"
-                  className="textarea textarea-bordered min-h-20 w-full"
+                  className="textarea textarea-bordered text-base lg:text-sm min-h-20 w-full"
                   required
                   maxLength={maxAiPromptLength}
                   value={aiBuzzWords}
@@ -268,7 +267,7 @@ export default function JourneyForm({
             <textarea
               data-test-id="journey-form-summary"
               placeholder="Brief summary of the journey (max. 2000 characters)"
-              className="textarea textarea-bordered min-h-40 w-full"
+              className="textarea textarea-bordered text-base lg:text-sm min-h-40 w-full"
               required
               value={summary}
               onChange={(event) => setSummary(event.currentTarget.value)}
@@ -285,15 +284,13 @@ export default function JourneyForm({
             </button>
 
             {showEmojiPicker && (
-              <div className="absolute left-[0.5rem] top-[-28rem] z-50">
-                <Picker
-                  data={data}
-                  onEmojiSelect={(emoji: { native: string }) => {
-                    setSummary((prev) => prev + emoji.native);
-                    setShowEmojiPicker(false);
-                  }}
-                />
-              </div>
+              <EmojiPicker
+                onClose={() => setShowEmojiPicker(false)}
+                onSelect={(emoji) => {
+                  setSummary((prev) => prev + emoji);
+                  setShowEmojiPicker(false);
+                }}
+              />
             )}
           </div>
           <div className="card-actions mt-8 w-full justify-end">

@@ -41,8 +41,8 @@ export default function DiaryView({
   return (
     <div className="w-full">
       <div className="card my-8 w-full min-w-32 bg-neutral text-neutral-content">
-        <div className="relative p-4">
-          <div className="float-right mr-8 w-2/3">
+        <div className="relative flex flex-col p-4 sm:block">
+          <div className="order-1 my-4 w-full sm:float-right sm:my-0 sm:mr-8 sm:w-2/3">
             <ImageCarousel
               currentUserId={currentUserId}
               diaryImages={diaryImages}
@@ -95,13 +95,18 @@ export default function DiaryView({
               }}
             />
           </div>
-          <div className="mr-8">
-            <h3 data-test-id={`diary-view-title-${diary.title}`}>
+          <div className="mr-12 sm:mr-8">
+            <h3
+              className="break-words"
+              data-test-id={`diary-view-title-${diary.title}`}
+            >
               {diary.title}
             </h3>
             <div>Date: {diary.dateStart.toDateString()}</div>
             <hr className="border-2 border-white" />
-            <div className="mt-4 text-justify">{diary.thoughts}</div>
+          </div>
+          <div className="order-2 break-words sm:mr-8 sm:mt-4 sm:text-justify">
+            {diary.thoughts}
           </div>
 
           {personalGlobe && (

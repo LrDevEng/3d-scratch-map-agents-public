@@ -11,14 +11,14 @@ export default function About() {
   return (
     <div className="flex flex-col h-full">
       <div
-        className="relative px-8 pt-24 flex flex-col items-center flex-grow"
+        className="relative px-4 pt-12 sm:px-8 lg:pt-24 flex flex-col items-center text-center lg:text-start flex-grow"
         style={{
           backgroundImage: "url('/images/bg-image.webp')",
           backgroundSize: '700px 700px',
           backgroundRepeat: 'repeat',
         }}
       >
-        <h1 className="text-5xl">Terra Scratch</h1>
+        <h1 className="text-4xl sm:text-5xl">Terra Scratch</h1>
         <div className="text-xl mt-8">
           Designed & Developed with 💚 by LrDevEng
         </div>
@@ -69,7 +69,7 @@ export default function About() {
           This is not a commercial website. Purpose of this project is to
           showcase the development and setup of a full stack web application.
         </div>
-        <div className="text-xs mt-auto mb-8">
+        <div className="text-xs mt-auto mb-8 pt-8 lg:pt-0">
           Background designed by
           <Link
             className="underline ml-1"

@@ -31,16 +31,18 @@ export default function CountryOverview({
   // https://flagsapi.com/${selectedCountry.isoA2}/flat/64.png
 
   return (
-    <div className="relative mx-8 w-full">
-      <div className="sticky z-40 w-full pb-2 pl-2 pt-6">
+    <div className="relative mx-4 h-fit w-full min-w-0 sm:mx-8">
+      <div className="sticky top-0 z-40 w-fit pb-2 pt-4 lg:static lg:pl-2 lg:pt-6">
         <CloseButton
+          className="btn btn-circle border-none bg-black/80 hover:bg-black/80 lg:bg-transparent lg:hover:bg-transparent"
+          aria-label="Back to globe"
           onClick={() => router.push(`/my-globe/${userId}`)}
           data-test-id="close-country-view-button"
         />
       </div>
-      <div className="mt-24 w-full">
+      <div className="mt-2 w-full lg:mt-24">
         <div className="flex items-center">
-          <div className="h-[64px] w-[64px]">
+          <div className="h-[64px] w-[64px] shrink-0">
             {selectedCountryIsoA2.length === 2 && (
               <Image
                 className="m-auto"
@@ -51,7 +53,10 @@ export default function CountryOverview({
               />
             )}
           </div>
-          <h1 className="ml-8" data-test-id="country-overview-name">
+          <h1
+            className="ml-4 min-w-0 break-words sm:ml-8"
+            data-test-id="country-overview-name"
+          >
             {selectedCountryName}
           </h1>
         </div>
