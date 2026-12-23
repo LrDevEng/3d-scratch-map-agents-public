@@ -9,13 +9,11 @@ import { type Journey } from '../../../../migrations/00002-createTableJourneys';
 import DeleteButton from '../../../components/DeleteButton';
 import EmojiPicker from '../../../components/EmojiPicker';
 import LoadingRing from '../../../components/LoadingRing';
-import { maxAiPromptLength } from '../../../../util/validation';
-import { askGemini, uploadImage } from './actions';
+import { uploadImage } from './actions';
 import { createOrUpdateJourney, deleteJourney } from './journeyApiCalls';
 
 type Props = {
   selectedCountryAdm0A3: string;
-  selectedCountryName: string;
   journey: Journey | undefined;
   onSubmit?: () => void;
   onDelete?: () => void;
@@ -23,7 +21,6 @@ type Props = {
 
 export default function JourneyForm({
   selectedCountryAdm0A3,
-  selectedCountryName,
   journey,
   onSubmit,
   onDelete,
@@ -33,12 +30,9 @@ export default function JourneyForm({
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState(new Date());
   const [summary, setSummary] = useState('');
-  const [aiSupport, setAiSupport] = useState(false);
-  const [aiBuzzWords, setAiBuzzWords] = useState(selectedCountryName);
   const [imgUrl, setImgUrl] = useState<string | undefined>(undefined);
   const [imgToUpload, setImgToUpload] = useState<File | undefined>(undefined);
   const [loading, setLoading] = useState(false);
-  const [loadingAi, setLoadingAi] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
   useEffect(() => {
@@ -202,66 +196,6 @@ export default function JourneyForm({
               </label>
             </div>
           </div>
-
-          <div className="form-control mt-2 w-full">
-            <label className="label flex justify-start">
-              <div className="label-text mx-4 text-left text-neutral-content">
-                Get AI inspiration
-              </div>
-              <input
-                type="checkbox"
-                checked={aiSupport}
-                onChange={() => {
-                  setAiSupport(!aiSupport);
-                }}
-                className="checkbox checkbox-primary"
-              />
-            </label>
-          </div>
-
-          {aiSupport && (
-            <div className="form-control mt-2 w-full">
-              <div className="label flex flex-wrap items-center">
-                <div className="label-text mx-4 text-left text-neutral-content flex-1">
-                  Enter buzz words for the AI generator:
-                </div>
-                <button
-                  disabled={loadingAi}
-                  className="btn btn-primary mt-4 mb-4 flex-1"
-                  onClick={async (event) => {
-                    event.preventDefault();
-                    setLoadingAi(true);
-                    const prompt = aiBuzzWords;
-                    setAiBuzzWords(selectedCountryName);
-                    const aiSummary = await askGemini(prompt);
-                    if (aiSummary) {
-                      setSummary((prev) => `${prev} ${aiSummary}`);
-                    } else {
-                      toast.error('Error: Failed to generate summary.');
-                    }
-                    setLoadingAi(false);
-                  }}
-                >
-                  Generate summary
-                </button>
-              </div>
-              {!loadingAi && (
-                <textarea
-                  data-test-id="journey-form-ai-buzz-words"
-                  disabled={loadingAi}
-                  placeholder="Buzz words"
-                  className="textarea textarea-bordered text-base lg:text-sm min-h-20 w-full"
-                  required
-                  maxLength={maxAiPromptLength}
-                  value={aiBuzzWords}
-                  onChange={(event) =>
-                    setAiBuzzWords(event.currentTarget.value)
-                  }
-                />
-              )}
-              {loadingAi && <LoadingRing className="min-h-20" />}
-            </div>
-          )}
 
           <div className="relative form-control mt-2 w-full">
             <textarea

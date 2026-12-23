@@ -1,10 +1,5 @@
 import { expect, test } from '@jest/globals';
-import {
-  aiPromptSchema,
-  maxAiPromptLength,
-  maxImageUploadBytes,
-  validateImageUpload,
-} from '../validation';
+import { maxImageUploadBytes, validateImageUpload } from '../validation';
 
 function createFile(size: number, type: string) {
   return new File([new Uint8Array(size)], 'image', { type });
@@ -38,17 +33,4 @@ test('Unit: validateImageUpload, Testsuit: invalid inputs', () => {
   expect(
     validateImageUpload(createFile(maxImageUploadBytes + 1, 'image/png')),
   ).toBe('Image file is too large.');
-});
-
-test('Unit: aiPromptSchema, Testsuit: valid and invalid inputs', () => {
-  expect(aiPromptSchema.safeParse('Canada, hiking').success).toBe(true);
-  expect(aiPromptSchema.safeParse('a'.repeat(maxAiPromptLength)).success).toBe(
-    true,
-  );
-  expect(aiPromptSchema.safeParse('').success).toBe(false);
-  expect(aiPromptSchema.safeParse('    ').success).toBe(false);
-  expect(
-    aiPromptSchema.safeParse('a'.repeat(maxAiPromptLength + 1)).success,
-  ).toBe(false);
-  expect(aiPromptSchema.safeParse(123).success).toBe(false);
 });

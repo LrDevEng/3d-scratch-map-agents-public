@@ -17,7 +17,6 @@ Bon voyage.
 - HTML/CSS
 - Tailwind CSS
 - Zustand state management
-- Google Gemini
 - RESTful APIs
 - Cloudinary API
 - Server Sent Events (SSE)

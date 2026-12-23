@@ -14,9 +14,6 @@ importers:
       '@emoji-mart/react':
         specifier: ^1.1.1
         version: 1.1.1(emoji-mart@5.6.0)(react@19.0.9)
-      '@google/generative-ai':
-        specifier: ^0.21.0
-        version: 0.21.0
       '@react-three/drei':
         specifier: 9.115.0
         version: 9.115.0(@react-three/fiber@9.0.0-beta.0(@types/react@18.3.32)(react-dom@19.0.9(react@19.0.9))(react@19.0.9)(three@0.169.0))(@types/react@18.3.32)(@types/three@0.169.0)(react-dom@19.0.9(react@19.0.9))(react@19.0.9)(three@0.169.0)
@@ -689,10 +686,6 @@ packages:
   '@eslint/plugin-kit@0.4.1':
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-
-  '@google/generative-ai@0.21.0':
-    resolution: {integrity: sha512-7XhUbtnlkSEZK15kN3t+tzIMxsbKm/dSkKBFalj+20NvPKe1kBY7mR2P7vuijEn+f06z5+A8bVGKO0v39cr6Wg==}
-    engines: {node: '>=18.0.0'}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -5542,8 +5535,6 @@ snapshots:
     dependencies:
       '@eslint/core': 0.17.0
       levn: 0.4.1
-
-  '@google/generative-ai@0.21.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

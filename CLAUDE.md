@@ -17,7 +17,7 @@ Terra Scratch is a travel-diary / social app built around an interactive 3D glob
 - **`database/`** – data-access functions (one file per entity) using the `postgres` (Postgres.js) tagged-template `sql` client from `database/connect.ts`. Queries authorize via a join on the `sessions` table with the session token and are wrapped in React `cache`.
 - **`migrations/`** – ley migrations (`NNNNN-description.ts`, exporting `up`/`down`). Each migration file also exports the entity's TypeScript type and zod schema, which the rest of the app imports.
 - **`util/`** – auth/session checks, cookies, parsers, validation, env/DB config (`util/config.js`, loads `.env` via dotenv-safe). Jest unit tests live in `util/__tests__/`.
-- **External services:** Cloudinary (image upload), Google Gemini (AI journey summary, `app/my-globe/[userId]/[country]/actions.ts`).
+- **External services:** Cloudinary (image upload).
 - **Tests:** Jest unit tests (`pnpm jest`); Playwright E2E tests in `playwright/`. CI is `.github/workflows/ci.yml`.
 
 ## Commands
