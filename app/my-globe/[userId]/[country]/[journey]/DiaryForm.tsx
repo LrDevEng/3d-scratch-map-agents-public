@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import type { Diary } from '../../../../../migrations/00003-createTableDiaries';
+import { uploadPhoto } from '../../../../../util/photoUpload';
 import DeleteButton from '../../../../components/DeleteButton';
 import EmojiPicker from '../../../../components/EmojiPicker';
 import ImageCarousel from '../../../../components/ImageCarousel';
@@ -97,11 +98,11 @@ export default function DiaryForm({
             if (imgsToUpload) {
               let success = true;
               for (const imgToUpload of imgsToUpload) {
-                const newImgUrl = await uploadImage(imgToUpload);
-                if (newImgUrl) {
+                const upload = await uploadPhoto(imgToUpload, uploadImage);
+                if ('url' in upload) {
                   const newDiaryImage = await createDiaryImage(
                     response.diary.id,
-                    newImgUrl,
+                    upload.url,
                     null,
                     null,
                   );
@@ -110,11 +111,11 @@ export default function DiaryForm({
                     success = false;
                   }
                 } else {
-                  success = false;
+                  toast.error(`Error: ${upload.error}`);
                 }
               }
               if (!success) {
-                toast.error('Error: Failed to upload diary image(s).');
+                toast.error('Error: Failed to save diary image(s).');
               }
             }
           }
