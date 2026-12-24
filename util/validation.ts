@@ -63,8 +63,3 @@ export function validateImageUpload(file: unknown): string | undefined {
   }
   return undefined;
 }
-
-// Buzz words sent to the AI summary generator
-export const maxAiPromptLength = 500;
-
-export const aiPromptSchema = z.string().trim().min(1).max(maxAiPromptLength);

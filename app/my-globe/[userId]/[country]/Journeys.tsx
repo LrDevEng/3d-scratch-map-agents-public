@@ -67,7 +67,6 @@ export default function Journeys({
         <div className="flex justify-center w-full">
           <JourneyForm
             selectedCountryAdm0A3={selectedCountryAdm0A3}
-            selectedCountryName={selectedCountryName}
             journey={showJourneyForm.journeyToEdit}
             onSubmit={() => {
               setLoading(true);
