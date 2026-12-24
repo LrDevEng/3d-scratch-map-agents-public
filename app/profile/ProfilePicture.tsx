@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+import { uploadPhoto } from '../../util/photoUpload';
 import type { UserResponseBodyUpdate } from '../api/users/route';
 import EditButton from '../components/EditButton';
 import { uploadImage } from './actions';
@@ -27,7 +28,12 @@ export default function ProfilePicture({ profileImgSrc }: Props) {
             // Try to upload profile picture to cloudinary
             let currentImgUrl = null;
             if (imgToUpload) {
-              currentImgUrl = await uploadImage(imgToUpload);
+              const upload = await uploadPhoto(imgToUpload, uploadImage);
+              if ('error' in upload) {
+                toast.error(`Error: ${upload.error}`);
+              } else {
+                currentImgUrl = upload.url;
+              }
             }
 
             // Update database after successful image upload

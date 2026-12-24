@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { type Journey } from '../../../../migrations/00002-createTableJourneys';
+import { uploadPhoto } from '../../../../util/photoUpload';
 import DeleteButton from '../../../components/DeleteButton';
 import EmojiPicker from '../../../components/EmojiPicker';
 import LoadingRing from '../../../components/LoadingRing';
@@ -74,10 +75,11 @@ export default function JourneyForm({
           let currentImgUrl = null;
           if (imgToUpload) {
             console.log('Trying to upload picture.');
-            currentImgUrl = await uploadImage(imgToUpload);
-            if (!currentImgUrl) {
-              console.log('Image upload failed.');
-              toast.error('Error: Failed to upload journey title image.');
+            const upload = await uploadPhoto(imgToUpload, uploadImage);
+            if ('error' in upload) {
+              toast.error(`Error: ${upload.error}`);
+            } else {
+              currentImgUrl = upload.url;
             }
           }
 
