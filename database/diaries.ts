@@ -38,6 +38,7 @@ export const getDiariesByFollowingId = cache(
       WHERE
         s.token = ${sessionToken}
         AND s.expiry_timestamp > now()
+        AND f.status = 1
         AND j.id = ${journeyId}
         AND f.user_id2 = ${followingId}
       ORDER BY

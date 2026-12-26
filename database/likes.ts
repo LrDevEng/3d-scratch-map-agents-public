@@ -29,7 +29,10 @@ export const createLike = cache(
             s.user_id
           FROM
             sessions s
-            JOIN followers f ON s.user_id = f.user_id1
+            JOIN followers f ON (
+              s.user_id = f.user_id1
+              AND f.status = 1
+            )
             JOIN journeys j ON f.user_id2 = j.user_id
             JOIN diaries d ON j.id = d.journey_id
             JOIN diary_images di ON d.id = di.diary_id

@@ -38,6 +38,7 @@ export const getDiaryImagesByFollowingId = cache(
       WHERE
         s.token = ${sessionToken}
         AND s.expiry_timestamp > now()
+        AND f.status = 1
         AND d.id = ${diaryId}
         AND f.user_id2 = ${followingId}
     `;
