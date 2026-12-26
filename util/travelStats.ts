@@ -39,11 +39,9 @@ export function countTravelDays(
   return total;
 }
 
-export function getTravelStats(journeys: StatsJourney[], countries: Countries) {
+export function getCountryStats(countryCodes: string[], countries: Countries) {
   const visitedCodes = new Set(
-    journeys
-      .map(({ countryAdm0A3 }) => countryAdm0A3)
-      .filter((code) => countries.has(code)),
+    countryCodes.filter((code) => countries.has(code)),
   );
 
   const continents = new Map<string, ContinentStats>();
@@ -61,7 +59,6 @@ export function getTravelStats(journeys: StatsJourney[], countries: Countries) {
   return {
     countriesVisited: visitedCodes.size,
     countriesTotal: countries.size,
-    travelDays: countTravelDays(journeys),
     // Always in the same order, so a continent keeps its place
     continents: [...continents.values()]
       .map((continent) => ({
@@ -69,5 +66,15 @@ export function getTravelStats(journeys: StatsJourney[], countries: Countries) {
         visited: continent.visited.sort((a, b) => a.localeCompare(b)),
       }))
       .sort((a, b) => a.name.localeCompare(b.name)),
+  };
+}
+
+export function getTravelStats(journeys: StatsJourney[], countries: Countries) {
+  return {
+    ...getCountryStats(
+      journeys.map(({ countryAdm0A3 }) => countryAdm0A3),
+      countries,
+    ),
+    travelDays: countTravelDays(journeys),
   };
 }
