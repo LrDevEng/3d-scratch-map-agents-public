@@ -57,6 +57,15 @@ export default async function NavBar() {
           {user && (
             <Link
               className="px-4 py-3 transition-all duration-500 hover:-translate-y-1 hover:underline lg:px-5 xl:px-8"
+              href="/feed"
+              data-test-id="nav-bar-feed"
+            >
+              Feed
+            </Link>
+          )}
+          {user && (
+            <Link
+              className="px-4 py-3 transition-all duration-500 hover:-translate-y-1 hover:underline lg:px-5 xl:px-8"
               href="/stats"
               data-test-id="nav-bar-stats"
             >

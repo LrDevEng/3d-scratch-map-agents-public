@@ -43,7 +43,8 @@ export const createLike = cache(
         )
       RETURNING
         likes.diary_image_id,
-        likes.user_id
+        likes.user_id,
+        likes.created_at
     `;
 
     return like;
@@ -70,7 +71,8 @@ export const createPersonalLike = cache(
         )
       RETURNING
         likes.diary_image_id,
-        likes.user_id
+        likes.user_id,
+        likes.created_at
     `;
 
     return like;

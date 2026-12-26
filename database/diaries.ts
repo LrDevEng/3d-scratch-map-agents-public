@@ -90,7 +90,7 @@ export const updateDiary = cache(
   async (
     sessionToken: Session['token'],
     userId: number,
-    updatedDiary: Omit<Diary, 'journeyId'>,
+    updatedDiary: Omit<Diary, 'journeyId' | 'createdAt'>,
   ) => {
     const [diary] = await sql<Diary[]>`
       UPDATE diaries

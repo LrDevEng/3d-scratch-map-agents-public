@@ -9,6 +9,7 @@ Terra Scratch is a travel-diary / social app built around an interactive 3D glob
   - `(home)/` landing page, register/log-in (`(home)/(auth)/`).
   - `my-globe/[userId]/[country]/[journey]/` – the globe, per-country journeys, and per-journey diaries/comments. Server actions live in `actions.ts`; client fetch helpers in `*ApiCalls.ts`.
   - `followers/`, `profile/`, `about/` – social and account pages.
+  - `feed/` – new journeys and diaries of followed users, comments and likes on own journeys (`database/activities.ts`).
   - `stats/` – the user's travel statistics, computed in `util/travelStats.ts`.
   - `share/[token]/` – public read-only globe behind a link that users create in their profile. Shows only the first name and visited countries.
   - `api/` – REST route handlers (journeys, diaries, diaryImages, likes, comments, followers, users, password). They validate input with zod, read the `sessionToken` cookie, and call the data layer.

@@ -15,13 +15,15 @@ export const likeSchemaPersonal = z.object({
 export type Like = {
   diaryImageId: DiaryImage['id'];
   userId: User['id'];
+  // Null if created before migration 00012
+  createdAt: Date | null;
 };
 
 export async function up(sql: Sql) {
   await sql`
     CREATE TABLE likes (
-      diary_image_id integer NOT NULL REFERENCES diary_images (id) ON DELETE cascade,
-      user_id integer NOT NULL REFERENCES users (id) ON DELETE cascade,
+      diary_image_id integer NOT NULL REFERENCES diary_images (id) ON DELETE CASCADE,
+      user_id integer NOT NULL REFERENCES users (id) ON DELETE CASCADE,
       PRIMARY KEY (diary_image_id, user_id)
     )
   `;
