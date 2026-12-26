@@ -9,6 +9,11 @@ import {
   userSchemaLogIn,
 } from '../../../../../migrations/00000-createTableUsers';
 import { secureCookieOptions } from '../../../../../util/cookies';
+import {
+  getClientIp,
+  rateLimitWindowMinutes,
+  registerAttempt,
+} from '../../../../../util/rateLimit';
 
 export type LoginResponseBody =
   | {
@@ -43,7 +48,33 @@ export async function POST(
     );
   }
 
-  // 3. Verify the user credentials
+  // 3. Limit failed attempts: per email from one address, per address (guessing
+  // for many emails) and per email (guessing from many addresses)
+  const { email } = result.data;
+  const ip = getClientIp(request);
+  const attempt = await registerAttempt([
+    { name: `log-in:${email}:${ip}`, max: 10 },
+    { name: `log-in:ip:${ip}`, max: 50 },
+    { name: `log-in:email:${email}`, max: 100 },
+  ]);
+
+  if (!attempt.allowed) {
+    return NextResponse.json(
+      {
+        errors: [
+          {
+            message: `Too many failed attempts. Please try again in ${rateLimitWindowMinutes} minutes.`,
+          },
+        ],
+      },
+      {
+        status: 429,
+        headers: { 'Retry-After': `${rateLimitWindowMinutes * 60}` },
+      },
+    );
+  }
+
+  // 4. Verify the user credentials
   const userWithPasswordHash = await getUserWithPasswordHashInsecure(
     result.data.email,
   );
@@ -63,7 +94,7 @@ export async function POST(
     );
   }
 
-  // 4. Validate the user password by comparing with hashed password
+  // 5. Validate the user password by comparing with hashed password
   const isPasswordValid = await bcrypt.compare(
     result.data.password,
     userWithPasswordHash.passwordHash,
@@ -84,10 +115,13 @@ export async function POST(
     );
   }
 
-  // 5. Create a token
+  // 6. The log in succeeded, so it does not count as a failed attempt
+  await attempt.clear();
+
+  // 7. Create a token
   const token = randomBytes(100).toString('base64');
 
-  // 6. Create the session record
+  // 8. Create the session record
   const session = await createSessionInsecure(userWithPasswordHash.id, token);
 
   if (!session) {
@@ -105,14 +139,14 @@ export async function POST(
     );
   }
 
-  // 7. Send the new cookie in the headers
+  // 9. Send the new cookie in the headers
   (await cookies()).set({
     name: 'sessionToken',
     value: session.token,
     ...secureCookieOptions,
   });
 
-  // 8. Return the user information without password hash
+  // 10. Return the user information without password hash
   return NextResponse.json({
     user: {
       id: userWithPasswordHash.id,
