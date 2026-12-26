@@ -17,7 +17,9 @@ import {
   disposeGlobeGeometry,
 } from '../../util/globeGeometry';
 import { globeColors } from '../../util/globeColors';
+import type { PhotoPin } from '../../util/photoPins';
 import { useCameraZoom } from '../stores/useControls';
+import PhotoPins from './PhotoPins';
 
 export type Props = {
   countryData: FeatureCollection;
@@ -53,6 +55,9 @@ export type Props = {
   enableCountryInteraction?: boolean;
   tappedCountryAdm0A3?: string;
   onCountryTap?: (country: TappedCountry | undefined) => void;
+  photoPins?: PhotoPin[];
+  selectedPhotoPinKey?: string;
+  onPhotoPinSelect?: (key: string | undefined) => void;
   onMounted?: () => void;
 };
 
@@ -97,6 +102,9 @@ export default function Earth({
   enableCountryInteraction = false,
   tappedCountryAdm0A3,
   onCountryTap,
+  photoPins,
+  selectedPhotoPinKey,
+  onPhotoPinSelect,
   onMounted = () => {
     console.log('Earth mounted.');
   },
@@ -292,13 +300,9 @@ export default function Earth({
   ) {
     // Stop here, so countries on the far side of the globe are not tapped
     event.stopPropagation();
-    if (
-      !enableCountryInteraction ||
-      pointerType.current !== 'touch' ||
-      event.delta > maxTapMovement
-    ) {
-      return;
-    }
+    if (!enableCountryInteraction || event.delta > maxTapMovement) return;
+    onPhotoPinSelect?.(undefined);
+    if (pointerType.current !== 'touch') return;
     if (country && country.adm0A3 === tappedCountryAdm0A3) {
       onCountryTap?.(undefined);
       updateUrl(country.adm0A3);
@@ -396,6 +400,7 @@ export default function Earth({
           onPointerMissed={() => {
             if (enableCountryInteraction) {
               onCountryTap?.(undefined);
+              onPhotoPinSelect?.(undefined);
               if (selectedCountryAdm0A3) updateUrl('');
             }
           }}
@@ -465,6 +470,16 @@ export default function Earth({
         <lineSegments geometry={borders}>
           <lineBasicMaterial color={borderLineColor} />
         </lineSegments>
+      )}
+
+      {/* Locations of photos */}
+      {photoPins && photoPins.length > 0 && onPhotoPinSelect && (
+        <PhotoPins
+          pins={photoPins}
+          selectedKey={selectedPhotoPinKey}
+          onSelect={onPhotoPinSelect}
+          globeRadius={borderLineRadius}
+        />
       )}
 
       <CameraControls

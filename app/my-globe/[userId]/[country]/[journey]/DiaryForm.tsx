@@ -5,6 +5,10 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import type { Diary } from '../../../../../migrations/00003-createTableDiaries';
+import {
+  type PhotoLocation,
+  readPhotoLocation,
+} from '../../../../../util/photoLocation';
 import { uploadPhoto } from '../../../../../util/photoUpload';
 import DeleteButton from '../../../../components/DeleteButton';
 import EmojiPicker from '../../../../components/EmojiPicker';
@@ -37,6 +41,10 @@ export default function DiaryForm({
   const [imgsToUpload, setImgsToUpload] = useState<File[] | undefined>(
     undefined,
   );
+  const [photoLocations, setPhotoLocations] = useState(
+    new Map<File, PhotoLocation | null>(),
+  );
+  const [saveLocations, setSaveLocations] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
@@ -57,6 +65,9 @@ export default function DiaryForm({
       }
     };
   }, [imgUrls]);
+
+  const locationCount =
+    imgsToUpload?.filter((img) => photoLocations.get(img)).length ?? 0;
 
   if (loading) {
     return (
@@ -100,11 +111,14 @@ export default function DiaryForm({
               for (const imgToUpload of imgsToUpload) {
                 const upload = await uploadPhoto(imgToUpload, uploadImage);
                 if ('url' in upload) {
+                  const location = saveLocations
+                    ? photoLocations.get(imgToUpload)
+                    : null;
                   const newDiaryImage = await createDiaryImage(
                     response.diary.id,
                     upload.url,
-                    null,
-                    null,
+                    location?.longitude ?? null,
+                    location?.latitude ?? null,
                   );
 
                   if (!newDiaryImage) {
@@ -151,7 +165,7 @@ export default function DiaryForm({
               accept=".jpg, .jpeg, .png, .gif, .webp"
               className="file-input file-input-primary w-full"
               placeholder="choose diary image(s)"
-              onChange={(event) => {
+              onChange={async (event) => {
                 const files = event.target.files;
                 if (files) {
                   const filesArray = [...files];
@@ -160,12 +174,38 @@ export default function DiaryForm({
                     ...diaryImageUrls,
                   ]);
                   setImgsToUpload(filesArray);
+                  const locations = await Promise.all(
+                    filesArray.map(readPhotoLocation),
+                  );
+                  setPhotoLocations(
+                    new Map(
+                      filesArray.map((file, i) => [file, locations[i] ?? null]),
+                    ),
+                  );
                 } else {
                   setImgUrls(diaryImageUrls);
                   setImgsToUpload(undefined);
                 }
               }}
             />
+            {locationCount > 0 && (
+              <label className="label cursor-pointer justify-start text-left">
+                <input
+                  type="checkbox"
+                  className="checkbox"
+                  checked={saveLocations}
+                  onChange={() => setSaveLocations((prev) => !prev)}
+                  data-test-id="diary-form-save-locations"
+                />
+                <span className="label-text ml-3 text-neutral-content">
+                  Show these photos on the globe
+                  <span className="block text-xs">
+                    {locationCount} of {imgsToUpload?.length} contain a
+                    location. Followers can see it, rounded to about 1 km.
+                  </span>
+                </span>
+              </label>
+            )}
           </div>
 
           <div className="form-control mt-2 w-full">

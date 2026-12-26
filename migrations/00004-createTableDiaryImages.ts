@@ -4,8 +4,8 @@ import { z } from 'zod';
 export const diaryImageSchema = z.object({
   diaryId: z.number().int(),
   imageUrl: z.string(),
-  longitude: z.number().nullable(),
-  latitude: z.number().nullable(),
+  longitude: z.number().min(-180).max(180).nullable(),
+  latitude: z.number().min(-90).max(90).nullable(),
 });
 
 export type DiaryImage = {
@@ -21,7 +21,7 @@ export async function up(sql: Sql) {
   await sql`
     CREATE TABLE diary_images (
       id integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
-      diary_id integer NOT NULL REFERENCES diaries (id) ON DELETE cascade,
+      diary_id integer NOT NULL REFERENCES diaries (id) ON DELETE CASCADE,
       image_url varchar NOT NULL,
       longitude double precision,
       latitude double precision,

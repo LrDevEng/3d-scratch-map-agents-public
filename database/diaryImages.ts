@@ -2,6 +2,7 @@ import { cache } from 'react';
 import { type Session } from '../migrations/00001-createTableSessions';
 import { type Diary } from '../migrations/00003-createTableDiaries';
 import { type DiaryImage } from '../migrations/00004-createTableDiaryImages';
+import type { LocatedPhoto } from '../util/photoPins';
 import { sql } from './connect';
 
 export const getDiaryImages = cache(
@@ -43,6 +44,64 @@ export const getDiaryImagesByFollowingId = cache(
         AND f.user_id2 = ${followingId}
     `;
     return diaryImages;
+  },
+);
+
+export const getLocatedPhotos = cache(async (sessionToken: string) => {
+  const photos = await sql<LocatedPhoto[]>`
+    SELECT
+      di.id,
+      di.image_url,
+      di.longitude,
+      di.latitude,
+      j.id AS journey_id,
+      j.title AS journey_title,
+      j.country_adm0_a3
+    FROM
+      diary_images di
+      JOIN diaries d ON di.diary_id = d.id
+      JOIN journeys j ON d.journey_id = j.id
+      JOIN sessions s ON j.user_id = s.user_id
+    WHERE
+      s.token = ${sessionToken}
+      AND s.expiry_timestamp > now()
+      AND di.longitude IS NOT NULL
+      AND di.latitude IS NOT NULL
+    ORDER BY
+      di.id DESC
+  `;
+  return photos;
+});
+
+// Only accepted followers (status 1) have access, not pending requests
+export const getLocatedPhotosByFollowingId = cache(
+  async (sessionToken: string, followingId: number) => {
+    const photos = await sql<LocatedPhoto[]>`
+      SELECT
+        di.id,
+        di.image_url,
+        di.longitude,
+        di.latitude,
+        j.id AS journey_id,
+        j.title AS journey_title,
+        j.country_adm0_a3
+      FROM
+        diary_images di
+        JOIN diaries d ON di.diary_id = d.id
+        JOIN journeys j ON d.journey_id = j.id
+        JOIN followers f ON j.user_id = f.user_id2
+        JOIN sessions s ON f.user_id1 = s.user_id
+      WHERE
+        s.token = ${sessionToken}
+        AND s.expiry_timestamp > now()
+        AND f.status = 1
+        AND f.user_id2 = ${followingId}
+        AND di.longitude IS NOT NULL
+        AND di.latitude IS NOT NULL
+      ORDER BY
+        di.id DESC
+    `;
+    return photos;
   },
 );
 

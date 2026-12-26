@@ -1,3 +1,6 @@
+/**
+ * @jest-environment node
+ */
 import { expect, jest, test } from '@jest/globals';
 import { fitWithin, targetPhotoBytes, uploadPhoto } from '../photoUpload';
 

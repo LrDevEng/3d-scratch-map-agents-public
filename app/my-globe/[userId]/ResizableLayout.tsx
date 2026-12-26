@@ -4,6 +4,7 @@ import type { FeatureCollection } from 'geojson';
 import { useParams } from 'next/navigation';
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
 import type { FollowingUser } from '../../../migrations/00000-createTableUsers';
+import type { PhotoPin } from '../../../util/photoPins';
 import UserGlobe from './UserGlobe';
 
 type Props = {
@@ -11,6 +12,7 @@ type Props = {
   countryData: FeatureCollection;
   visitedCountries: Set<string>;
   wishedCountries: Set<string>;
+  photoPins: PhotoPin[];
   personalGlobe: boolean;
   followingUser: FollowingUser | undefined;
 };
@@ -20,6 +22,7 @@ export default function ResizableLayout({
   countryData,
   visitedCountries,
   wishedCountries,
+  photoPins,
   personalGlobe,
   followingUser,
 }: Props) {
@@ -42,6 +45,7 @@ export default function ResizableLayout({
           countryData={countryData}
           visitedCountries={visitedCountries}
           wishedCountries={wishedCountries}
+          photoPins={photoPins}
           personalGlobe={personalGlobe}
           followingUser={followingUser}
         />
