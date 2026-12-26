@@ -2,6 +2,7 @@ export type CountryMaterials<Material> = {
   hovered: Material;
   notHovered: Material;
   notHoveredVisited: Material;
+  notHoveredWished: Material;
   selected: Material;
 };
 
@@ -9,6 +10,7 @@ export type CountryMaterialState = {
   selectedAdm0A3: string | undefined;
   hoveredAdm0A3: string | null;
   visitedCountries: Set<string>;
+  wishedCountries: Set<string>;
   enableCountryInteraction: boolean;
 };
 
@@ -29,5 +31,6 @@ export function pickCountryMaterial<Material>(
   }
   if (isSelected) return materials.selected;
   if (state.visitedCountries.has(adm0A3)) return materials.notHoveredVisited;
+  if (state.wishedCountries.has(adm0A3)) return materials.notHoveredWished;
   return materials.notHovered;
 }

@@ -13,6 +13,7 @@ function createMaterials() {
     hovered: new MeshBasicMaterial({ color: '#00ff00' }),
     notHovered: new MeshBasicMaterial({ color: '#f0d897' }),
     notHoveredVisited: new MeshBasicMaterial({ color: '#f0d897' }),
+    notHoveredWished: new MeshBasicMaterial({ color: '#a855f7' }),
     selected: new MeshBasicMaterial({ color: '#ff0000' }),
   };
 }
@@ -20,7 +21,8 @@ function createMaterials() {
 const idle: CountryMaterialState = {
   selectedAdm0A3: undefined,
   hoveredAdm0A3: null,
-  visitedCountries: new Set(['FRA']),
+  visitedCountries: new Set(['FRA', 'ITA']),
+  wishedCountries: new Set(['JPN', 'ITA']),
   enableCountryInteraction: true,
 };
 
@@ -33,6 +35,16 @@ test('Unit: pickCountryMaterial, Testsuit: resting, hovered and selected states'
   expect(pickCountryMaterial('FRA', materials, idle)).toBe(
     materials.notHoveredVisited,
   );
+  expect(pickCountryMaterial('JPN', materials, idle)).toBe(
+    materials.notHoveredWished,
+  );
+  // A visited country is shown as visited, even if the wish still exists
+  expect(pickCountryMaterial('ITA', materials, idle)).toBe(
+    materials.notHoveredVisited,
+  );
+  expect(
+    pickCountryMaterial('JPN', materials, { ...idle, hoveredAdm0A3: 'JPN' }),
+  ).toBe(materials.hovered);
   expect(
     pickCountryMaterial('CAN', materials, { ...idle, hoveredAdm0A3: 'CAN' }),
   ).toBe(materials.hovered);
