@@ -22,6 +22,7 @@ export const getJourney = cache(
   },
 );
 
+// Only accepted followers (status 1) have access, not pending requests
 export const getJourneyByFollowingId = cache(
   async (sessionToken: string, journeyId: number, followingUserId: number) => {
     const [journey] = await sql<Journey[]>`
@@ -34,6 +35,8 @@ export const getJourneyByFollowingId = cache(
         JOIN sessions s ON f.user_id1 = s.user_id
       WHERE
         s.token = ${sessionToken}
+        AND s.expiry_timestamp > now()
+        AND f.status = 1
         AND j.user_id = ${followingUserId}
         AND j.id = ${journeyId}
       ORDER BY
@@ -74,6 +77,8 @@ export const getJourneysByFollowingId = cache(
         JOIN sessions s ON f.user_id1 = s.user_id
       WHERE
         s.token = ${sessionToken}
+        AND s.expiry_timestamp > now()
+        AND f.status = 1
         AND j.user_id = ${followingUserId}
       ORDER BY
         j.date_start DESC,
