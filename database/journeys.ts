@@ -156,7 +156,7 @@ export const updateJourney = cache(
   async (
     sessionToken: Session['token'],
     userId: number,
-    updatedJourney: Omit<Omit<Journey, 'userId'>, 'countryAdm0A3'>,
+    updatedJourney: Omit<Journey, 'userId' | 'countryAdm0A3' | 'createdAt'>,
   ) => {
     const [journey] = await sql<Journey[]>`
       UPDATE journeys

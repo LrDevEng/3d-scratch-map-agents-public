@@ -19,13 +19,15 @@ export type Journey = {
   dateEnd: Date;
   summary: string;
   imageUrl: string | null;
+  // Null if created before migration 00012
+  createdAt: Date | null;
 };
 
 export async function up(sql: Sql) {
   await sql`
     CREATE TABLE journeys (
       id integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
-      user_id integer NOT NULL REFERENCES users (id) ON DELETE cascade,
+      user_id integer NOT NULL REFERENCES users (id) ON DELETE CASCADE,
       country_adm0_a3 varchar NOT NULL,
       title varchar(150) NOT NULL,
       date_start date NOT NULL,
