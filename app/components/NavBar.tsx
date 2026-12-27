@@ -47,7 +47,7 @@ export default async function NavBar() {
         >
           {user && (
             <Link
-              className="px-4 py-3 transition-all duration-500 hover:-translate-y-1 hover:underline lg:px-8"
+              className="px-4 py-3 transition-all duration-500 hover:-translate-y-1 hover:underline lg:px-5 xl:px-8"
               href={`/my-globe/${user.id}`}
               data-test-id="nav-bar-my-globe"
             >
@@ -56,13 +56,22 @@ export default async function NavBar() {
           )}
           {user && (
             <Link
-              className="relative py-3 pl-4 pr-11 transition-all duration-500 hover:-translate-y-1 hover:underline lg:px-8"
+              className="px-4 py-3 transition-all duration-500 hover:-translate-y-1 hover:underline lg:px-5 xl:px-8"
+              href="/stats"
+              data-test-id="nav-bar-stats"
+            >
+              Stats
+            </Link>
+          )}
+          {user && (
+            <Link
+              className="relative py-3 pl-4 pr-11 transition-all duration-500 hover:-translate-y-1 hover:underline lg:px-5 xl:px-8"
               href="/followers"
               data-test-id="nav-bar-followers"
             >
               Followers
               {followerUsersPending && followerUsersPending.length > 0 && (
-                <div className="absolute right-2 top-2 lg:right-0 lg:top-0 flex h-7 w-7 items-center rounded-full bg-[#66b14e]">
+                <div className="absolute right-2 top-2 lg:-right-2 lg:top-0 xl:right-0 flex h-7 w-7 items-center rounded-full bg-[#66b14e]">
                   <div className="m-auto w-fit text-base">
                     {followerUsersPending.length}
                   </div>
@@ -71,7 +80,7 @@ export default async function NavBar() {
             </Link>
           )}
           <Link
-            className="px-4 py-3 transition-all duration-500 hover:-translate-y-1 hover:underline lg:px-8"
+            className="px-4 py-3 transition-all duration-500 hover:-translate-y-1 hover:underline lg:px-5 xl:px-8"
             href="/about"
             data-test-id="nav-bar-about"
           >

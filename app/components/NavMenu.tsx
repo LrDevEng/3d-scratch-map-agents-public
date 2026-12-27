@@ -8,7 +8,7 @@ type Props = {
   showIndicator: boolean;
 };
 
-// Navigation links: in a row from the md breakpoint up, behind a menu button
+// Navigation links: in a row from the lg breakpoint up, behind a menu button
 // that opens a list below the navigation bar on smaller screens
 export default function NavMenu({ children, showIndicator }: Props) {
   const pathname = usePathname();
@@ -31,7 +31,7 @@ export default function NavMenu({ children, showIndicator }: Props) {
   return (
     <>
       <button
-        className="relative order-last ml-2 flex h-11 w-11 items-center justify-center md:hidden"
+        className="relative order-last ml-2 flex h-11 w-11 items-center justify-center lg:hidden"
         type="button"
         aria-label={open ? 'Close menu' : 'Open menu'}
         aria-expanded={open}
@@ -58,7 +58,7 @@ export default function NavMenu({ children, showIndicator }: Props) {
       </button>
       <div
         id="nav-menu"
-        className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-full flex-col items-start border-b-2 border-[#424242] bg-black py-2 md:static md:flex md:flex-row md:items-center md:border-b-0 md:py-0`}
+        className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-full flex-col items-start border-b-2 border-[#424242] bg-black py-2 lg:static lg:flex lg:flex-row lg:items-center lg:border-b-0 lg:py-0`}
       >
         {children}
       </div>
