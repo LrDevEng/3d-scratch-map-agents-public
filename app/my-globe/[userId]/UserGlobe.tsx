@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
 import { type FunctionComponent, useState } from 'react';
 import type { FollowingUser } from '../../../migrations/00000-createTableUsers';
+import { globeColors } from '../../../util/globeColors';
 import { parseGenitive } from '../../../util/parsers';
 import { compactLayoutQuery, useMediaQuery } from '../../../util/useMediaQuery';
 import type { TappedCountry } from '../../components/EarthOptimized';
@@ -23,6 +24,7 @@ const Space = dynamic(() => import('../../components/Space'), {
 type Props = {
   countryData: FeatureCollection;
   visitedCountries: Set<string>;
+  wishedCountries: Set<string>;
   personalGlobe: boolean;
   followingUser: FollowingUser | undefined;
 };
@@ -30,6 +32,7 @@ type Props = {
 export default function UserGlobe({
   countryData,
   visitedCountries,
+  wishedCountries,
   personalGlobe,
   followingUser,
 }: Props) {
@@ -81,6 +84,7 @@ export default function UserGlobe({
           earthProps={{
             countryData: countryData,
             visitedCountries: visitedCountries,
+            wishedCountries: wishedCountries,
             rotateSelf: globeRotation,
             orbitControlsEnableZoom: true,
             orbitControlsEnableRotate: true,
@@ -202,6 +206,26 @@ export default function UserGlobe({
               className="checkbox"
             />
           </div>
+          <ul
+            className={`${selected ? 'hidden' : ''} mt-4 border-t border-white/30 pt-3 text-sm`}
+          >
+            {[
+              {
+                name: 'Visited',
+                background: 'url(/textures/texture_earth_map_4k.webp) 52% 25%',
+              },
+              { name: 'Wish list', background: globeColors.wished },
+              { name: 'Not visited', background: globeColors.notVisited },
+            ].map(({ name, background }) => (
+              <li key={`legend-${name}`} className="mt-1 flex items-center">
+                <span
+                  className="mr-2 h-3 w-3 rounded-full border border-white/50"
+                  style={{ background }}
+                />
+                {name}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
       {!selected && !isLoading && (

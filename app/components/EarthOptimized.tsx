@@ -16,11 +16,13 @@ import {
   buildGlobeGeometry,
   disposeGlobeGeometry,
 } from '../../util/globeGeometry';
+import { globeColors } from '../../util/globeColors';
 import { useCameraZoom } from '../stores/useControls';
 
 export type Props = {
   countryData: FeatureCollection;
   visitedCountries?: Set<string>;
+  wishedCountries?: Set<string>;
   showCoordinateSystem?: boolean;
   axisStart?: number;
   axisEnd?: number;
@@ -38,6 +40,7 @@ export type Props = {
   countryPolygonColor?: string;
   countryHoveredColor?: string;
   countryElevatedColor?: string;
+  countryWishedColor?: string;
   orbitControlsMaxDist?: number;
   orbitControlsMinDist?: number;
   orbitControlsEnableZoom?: boolean;
@@ -58,11 +61,12 @@ export type TappedCountry = { adm0A3: string; countryName: string };
 // Movement in pixels up to which a touch counts as a tap and not as a drag
 const maxTapMovement = 10;
 
-const noVisitedCountries = new Set<string>();
+const noCountries = new Set<string>();
 
 export default function Earth({
   countryData,
-  visitedCountries = noVisitedCountries,
+  visitedCountries = noCountries,
+  wishedCountries = noCountries,
   showCoordinateSystem = false,
   axisStart = 0,
   axisEnd = 4,
@@ -77,9 +81,10 @@ export default function Earth({
   countryPolygonRadiusMax = 2.02,
   countryPolygonOpacity = 0.75,
   countryPolygonOpacityVisited = 0.01,
-  countryPolygonColor = '#f0d897',
+  countryPolygonColor = globeColors.notVisited,
   countryHoveredColor = '#00ff00',
   countryElevatedColor = '#ff0000',
+  countryWishedColor = globeColors.wished,
   orbitControlsMaxDist = 20,
   orbitControlsMinDist = 2.5,
   orbitControlsEnableZoom = false,
@@ -142,6 +147,11 @@ export default function Earth({
         transparent: true,
         opacity: countryPolygonOpacityVisited,
       }),
+      notHoveredWished: new MeshBasicMaterial({
+        color: countryWishedColor,
+        transparent: true,
+        opacity: countryPolygonOpacity,
+      }),
       selected: new MeshBasicMaterial({
         color: countryElevatedColor,
         transparent: true,
@@ -152,6 +162,7 @@ export default function Earth({
       countryHoveredColor,
       countryPolygonColor,
       countryElevatedColor,
+      countryWishedColor,
       countryPolygonOpacity,
       countryPolygonOpacityVisited,
     ],
@@ -303,6 +314,7 @@ export default function Earth({
         selectedAdm0A3: selectedCountryAdm0A3,
         hoveredAdm0A3: hoveredCountry.current ?? tappedCountryAdm0A3 ?? null,
         visitedCountries,
+        wishedCountries,
         enableCountryInteraction,
       });
     }
@@ -315,6 +327,7 @@ export default function Earth({
         selectedAdm0A3: selectedCountryAdm0A3,
         hoveredAdm0A3: hoveredCountry.current ?? tappedCountryAdm0A3 ?? null,
         visitedCountries,
+        wishedCountries,
         enableCountryInteraction,
       });
     }
@@ -322,6 +335,7 @@ export default function Earth({
     selectedCountryAdm0A3,
     tappedCountryAdm0A3,
     visitedCountries,
+    wishedCountries,
     enableCountryInteraction,
     materials,
     countries,

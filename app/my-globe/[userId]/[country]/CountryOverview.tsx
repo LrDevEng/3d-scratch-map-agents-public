@@ -7,12 +7,14 @@ import type { Journey } from '../../../../migrations/00002-createTableJourneys';
 import CloseButton from '../../../components/CloseButton';
 import CountryInfo from './CountryInfo';
 import Journeys from './Journeys';
+import WishButton from './WishButton';
 
 type Props = {
   selectedCountry: GeoJsonProperties | undefined;
   journeys: Journey[];
   userId: string;
   personalGlobe: boolean;
+  wished: boolean;
 };
 
 export default function CountryOverview({
@@ -20,6 +22,7 @@ export default function CountryOverview({
   journeys,
   userId,
   personalGlobe,
+  wished,
 }: Props) {
   const router = useRouter();
   const selectedCountryName = selectedCountry?.NAME as string;
@@ -60,6 +63,10 @@ export default function CountryOverview({
             {selectedCountryName}
           </h1>
         </div>
+        {/* Visited countries do not need a wish, but an old one can be removed */}
+        {personalGlobe && (wished || journeys.length === 0) && (
+          <WishButton countryAdm0A3={selectedCountryAdm0A3} wished={wished} />
+        )}
         <CountryInfo countryIsoA2={selectedCountryIsoA2} />
         <Journeys
           journeys={journeys}

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getJourneys } from '../../database/journeys';
+import { getWishes } from '../../database/wishes';
 import type { Journey } from '../../migrations/00002-createTableJourneys';
 import { checkAuthentication } from '../../util/auth';
 import { getCountryInfos } from '../../util/localdata';
@@ -67,6 +68,16 @@ export default async function Stats() {
   const journeys = await getJourneys(sessionTokenCookie.value);
   const countries = await getCountryInfos();
   const stats = getTravelStats(journeys, countries);
+  const visitedCodes = new Set(
+    journeys.map(({ countryAdm0A3 }) => countryAdm0A3),
+  );
+  const wishes = (await getWishes(sessionTokenCookie.value))
+    .filter(({ countryAdm0A3 }) => !visitedCodes.has(countryAdm0A3))
+    .map(({ countryAdm0A3 }) => ({
+      countryAdm0A3,
+      name: countries.get(countryAdm0A3)?.name ?? countryAdm0A3,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
   const percentage = Math.round(
     (stats.countriesVisited / stats.countriesTotal) * 100,
   );
@@ -117,6 +128,24 @@ export default async function Stats() {
             <StatTile label="Journeys" value={journeys.length} />
             <StatTile label="Days travelled" value={stats.travelDays} />
           </dl>
+
+          {wishes.length > 0 && (
+            <>
+              <h2 className="mt-12">Wish list</h2>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {wishes.map(({ countryAdm0A3, name }) => (
+                  <li key={`wish-${countryAdm0A3}`}>
+                    <Link
+                      className="btn btn-sm"
+                      href={`/my-globe/${user.id}/${countryAdm0A3.toLowerCase()}`}
+                    >
+                      {name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
 
           {journeys.length === 0 ? (
             <div className="mt-12 text-center">

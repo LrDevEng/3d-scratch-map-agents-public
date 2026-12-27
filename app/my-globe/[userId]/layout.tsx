@@ -5,6 +5,7 @@ import {
   getJourneys,
   getJourneysByFollowingId,
 } from '../../../database/journeys';
+import { getWishes, getWishesByFollowingId } from '../../../database/wishes';
 import { checkAuthentication } from '../../../util/auth';
 import { getCountries } from '../../../util/localdata';
 import { validateUrlParam } from '../../../util/validation';
@@ -24,6 +25,7 @@ export default async function GlobeLayout({ children, params }: Props) {
   // Check authentication in case a user tries to access the globe data of another user
   let personalGlobe = true;
   let journeys;
+  let wishes;
   let followingUser;
   if (user.id !== Number(userId)) {
     // Validate userId
@@ -54,15 +56,23 @@ export default async function GlobeLayout({ children, params }: Props) {
       sessionTokenCookie.value,
       followingUser.id,
     );
+    wishes = await getWishesByFollowingId(
+      sessionTokenCookie.value,
+      followingUser.id,
+    );
     personalGlobe = false;
   } else {
     // Get own journeys
     journeys = await getJourneys(sessionTokenCookie.value);
+    wishes = await getWishes(sessionTokenCookie.value);
   }
 
   const countryData = await getCountries();
   const visitedCountries = new Set<string>();
   journeys.forEach((journey) => visitedCountries.add(journey.countryAdm0A3));
+  const wishedCountries = new Set(
+    wishes.map(({ countryAdm0A3 }) => countryAdm0A3),
+  );
 
   return (
     <div className="relative flex h-full w-full">
@@ -70,6 +80,7 @@ export default async function GlobeLayout({ children, params }: Props) {
         children={children}
         countryData={countryData}
         visitedCountries={visitedCountries}
+        wishedCountries={wishedCountries}
         personalGlobe={personalGlobe}
         followingUser={followingUser}
       />

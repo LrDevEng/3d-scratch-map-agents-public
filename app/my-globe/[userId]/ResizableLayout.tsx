@@ -10,6 +10,7 @@ type Props = {
   children: React.ReactNode;
   countryData: FeatureCollection;
   visitedCountries: Set<string>;
+  wishedCountries: Set<string>;
   personalGlobe: boolean;
   followingUser: FollowingUser | undefined;
 };
@@ -18,6 +19,7 @@ export default function ResizableLayout({
   children,
   countryData,
   visitedCountries,
+  wishedCountries,
   personalGlobe,
   followingUser,
 }: Props) {
@@ -39,6 +41,7 @@ export default function ResizableLayout({
         <UserGlobe
           countryData={countryData}
           visitedCountries={visitedCountries}
+          wishedCountries={wishedCountries}
           personalGlobe={personalGlobe}
           followingUser={followingUser}
         />

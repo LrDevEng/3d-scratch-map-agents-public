@@ -3,6 +3,7 @@ import {
   getJourneys,
   getJourneysByFollowingId,
 } from '../../../../database/journeys';
+import { getWishes } from '../../../../database/wishes';
 import { checkAuthentication } from '../../../../util/auth';
 import { getCountries } from '../../../../util/localdata';
 import { validateUrlParam } from '../../../../util/validation';
@@ -54,6 +55,13 @@ export default async function UserSpace(props: Props) {
     personalGlobe = false;
   }
 
+  const wished =
+    personalGlobe &&
+    (await getWishes(sessionTokenCookie.value)).some(
+      ({ countryAdm0A3 }) =>
+        countryAdm0A3 === selectedCountry.properties?.ADM0_A3,
+    );
+
   const countryJourneys = journeys.filter(
     (journey) => journey.countryAdm0A3 === selectedCountry.properties?.ADM0_A3,
   );
@@ -72,6 +80,7 @@ export default async function UserSpace(props: Props) {
         journeys={countryJourneys}
         userId={userId}
         personalGlobe={personalGlobe}
+        wished={wished}
       />
     </div>
   );
