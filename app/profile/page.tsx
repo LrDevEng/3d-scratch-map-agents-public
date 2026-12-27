@@ -1,9 +1,11 @@
+import { getGlobeShare } from '../../database/globeShares';
 import { checkAuthentication } from '../../util/auth';
 import Footer from '../components/Footer';
 import ChangePassword from './ChangePassword';
 import DeleteAccount from './DeleteAccount';
 import Logout from './Logout';
 import ProfilePicture from './ProfilePicture';
+import ShareGlobe from './ShareGlobe';
 import UserInfo from './UserInfo';
 
 export const metadata = {
@@ -13,7 +15,8 @@ export const metadata = {
 };
 
 export default async function Profile() {
-  const { user } = await checkAuthentication(`/profile`);
+  const { user, sessionTokenCookie } = await checkAuthentication(`/profile`);
+  const globeShare = await getGlobeShare(sessionTokenCookie.value);
   const profileImgSrc = user.imageUrl ? user.imageUrl : '/icons/userIcon.svg';
 
   return (
@@ -30,6 +33,7 @@ export default async function Profile() {
         <div className="max-w-full">
           <UserInfo user={user} />
           <div className="mt-8">
+            <ShareGlobe shareToken={globeShare?.token} />
             <Logout />
             <ChangePassword />
             <DeleteAccount />
