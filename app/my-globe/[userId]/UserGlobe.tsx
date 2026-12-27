@@ -8,6 +8,7 @@ import { type FunctionComponent, useState } from 'react';
 import type { FollowingUser } from '../../../migrations/00000-createTableUsers';
 import { globeColors } from '../../../util/globeColors';
 import { parseGenitive } from '../../../util/parsers';
+import type { PhotoPin } from '../../../util/photoPins';
 import { compactLayoutQuery, useMediaQuery } from '../../../util/useMediaQuery';
 import type { TappedCountry } from '../../components/EarthOptimized';
 import { type Props as SpaceProps } from '../../components/Space';
@@ -16,6 +17,7 @@ import {
   useAutoRotateStars,
   useCameraZoom,
 } from '../../stores/useControls';
+import PhotoPinCard from './PhotoPinCard';
 
 const Space = dynamic(() => import('../../components/Space'), {
   ssr: false,
@@ -25,6 +27,7 @@ type Props = {
   countryData: FeatureCollection;
   visitedCountries: Set<string>;
   wishedCountries: Set<string>;
+  photoPins: PhotoPin[];
   personalGlobe: boolean;
   followingUser: FollowingUser | undefined;
 };
@@ -33,6 +36,7 @@ export default function UserGlobe({
   countryData,
   visitedCountries,
   wishedCountries,
+  photoPins,
   personalGlobe,
   followingUser,
 }: Props) {
@@ -63,6 +67,7 @@ export default function UserGlobe({
   const [isLoading, setIsLoading] = useState(true);
   const [showControls, setShowControls] = useState(false);
   const [tappedCountry, setTappedCountry] = useState<TappedCountry>();
+  const [selectedPhotoPinKey, setSelectedPhotoPinKey] = useState<string>();
   const globeRotation = useAutoRotateGlobe((state) => state.rotate);
   const updateGlobeRotation = useAutoRotateGlobe((state) => state.update);
   const starRotation = useAutoRotateStars((state) => state.rotate);
@@ -75,33 +80,80 @@ export default function UserGlobe({
   // Derived state
   const selected = selectedCountryAdm0A3?.length === 3;
   const dropDownWidth = selected ? 'w-full' : 'w-full lg:w-[30vw]';
+  const selectedPhotoPin = photoPins.find(
+    ({ key }) => key === selectedPhotoPinKey,
+  );
   const isCompact = useMediaQuery(compactLayoutQuery);
 
   return (
     <div className="flex h-full w-full">
       <div className="h-[calc(100dvh-var(--nav-height))] lg:min-h-[300px] w-full bg-[#0f0f0f]">
-        <Space
-          earthProps={{
-            countryData: countryData,
-            visitedCountries: visitedCountries,
-            wishedCountries: wishedCountries,
-            rotateSelf: globeRotation,
-            orbitControlsEnableZoom: true,
-            orbitControlsEnableRotate: true,
-            showCountryText: true,
-            enableCountryInteraction: true,
-            tappedCountryAdm0A3: tappedCountry?.adm0A3,
-            onCountryTap: setTappedCountry,
-            onMounted: () => {
-              console.log('UserGlobe mounted');
-              setIsLoading(false);
-            },
-          }}
-          showHeroText={false}
-          rotateStars={starRotation}
-          // On small screens the country page covers the globe
-          paused={isCompact && selected}
-        />
+        <div className="relative h-full">
+          <Space
+            earthProps={{
+              countryData: countryData,
+              visitedCountries: visitedCountries,
+              wishedCountries: wishedCountries,
+              rotateSelf: globeRotation,
+              orbitControlsEnableZoom: true,
+              orbitControlsEnableRotate: true,
+              showCountryText: true,
+              enableCountryInteraction: true,
+              tappedCountryAdm0A3: tappedCountry?.adm0A3,
+              onCountryTap: setTappedCountry,
+              photoPins: photoPins,
+              selectedPhotoPinKey: selectedPhotoPin?.key,
+              onPhotoPinSelect: (key) => {
+                setSelectedPhotoPinKey(key);
+                if (key) setTappedCountry(undefined);
+              },
+              onMounted: () => {
+                console.log('UserGlobe mounted');
+                setIsLoading(false);
+              },
+            }}
+            showHeroText={false}
+            rotateStars={starRotation}
+            // On small screens the country page covers the globe
+            paused={isCompact && selected}
+          />
+          {!isLoading && (selectedPhotoPin || !selected) && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-50 flex justify-center p-4">
+              {selectedPhotoPin ? (
+                <PhotoPinCard
+                  key={`photo-pin-${selectedPhotoPin.key}`}
+                  pin={selectedPhotoPin}
+                  userId={userId ?? ''}
+                  onClose={() => setSelectedPhotoPinKey(undefined)}
+                />
+              ) : tappedCountry ? (
+                <div
+                  className="pointer-events-auto flex w-full max-w-sm items-center justify-between rounded-xl border border-white bg-base-100 p-3 pl-4"
+                  data-test-id="tapped-country"
+                >
+                  <h3 className="min-w-0 truncate" aria-live="polite">
+                    {tappedCountry.countryName}
+                  </h3>
+                  <button
+                    className="btn btn-primary ml-4"
+                    onClick={() => {
+                      setTappedCountry(undefined);
+                      updateUrl(tappedCountry.adm0A3);
+                    }}
+                    data-test-id="open-tapped-country-button"
+                  >
+                    Open
+                  </button>
+                </div>
+              ) : (
+                // Only on touch screens, others show country names on hover
+                <div className="hidden rounded-full bg-black/60 px-4 py-1 text-sm [@media(hover:none)]:block">
+                  Tap a country to select it
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         {isLoading && (
           <div className="absolute left-0 top-0 z-[60] flex h-full w-full items-center justify-center bg-[#0f0f0f]">
@@ -216,6 +268,9 @@ export default function UserGlobe({
               },
               { name: 'Wish list', background: globeColors.wished },
               { name: 'Not visited', background: globeColors.notVisited },
+              ...(photoPins.length > 0
+                ? [{ name: 'Photos', background: globeColors.photo }]
+                : []),
             ].map(({ name, background }) => (
               <li key={`legend-${name}`} className="mt-1 flex items-center">
                 <span
@@ -228,38 +283,9 @@ export default function UserGlobe({
           </ul>
         </div>
       </div>
-      {!selected && !isLoading && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-50 flex justify-center p-4">
-          {tappedCountry ? (
-            <div
-              className="pointer-events-auto flex w-full max-w-sm items-center justify-between rounded-xl border border-white bg-base-100 p-3 pl-4"
-              data-test-id="tapped-country"
-            >
-              <h3 className="min-w-0 truncate" aria-live="polite">
-                {tappedCountry.countryName}
-              </h3>
-              <button
-                className="btn btn-primary ml-4"
-                onClick={() => {
-                  setTappedCountry(undefined);
-                  updateUrl(tappedCountry.adm0A3);
-                }}
-                data-test-id="open-tapped-country-button"
-              >
-                Open
-              </button>
-            </div>
-          ) : (
-            // Only on touch screens, others show country names on hover
-            <div className="hidden rounded-full bg-black/60 px-4 py-1 text-sm [@media(hover:none)]:block">
-              Tap a country to select it
-            </div>
-          )}
-        </div>
-      )}
       {!personalGlobe && followingUser && (
         <div
-          className={`pointer-events-none absolute left-0 z-40 flex items-center p-4 lg:p-8 ${tappedCountry ? 'bottom-20' : 'bottom-8 lg:bottom-0'}`}
+          className={`pointer-events-none absolute left-0 z-40 flex items-center p-4 lg:p-8 ${tappedCountry || selectedPhotoPin ? 'bottom-24' : 'bottom-8 lg:bottom-0'}`}
         >
           <div className="rounded-full border-2 border-white">
             <Image

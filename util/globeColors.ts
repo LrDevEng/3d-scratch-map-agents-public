@@ -3,4 +3,6 @@
 export const globeColors = {
   notVisited: '#f0d897',
   wished: '#a855f7',
+  photo: '#ffffff',
+  selectedPhoto: '#66b14e',
 };

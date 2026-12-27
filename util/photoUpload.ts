@@ -1,3 +1,4 @@
+import { hasPhotoMetadata } from './photoLocation';
 import { validateImageUpload } from './validation';
 
 // Photos from phones are usually far larger than a Server Action accepts
@@ -35,10 +36,14 @@ function toJpeg(image: HTMLImageElement, maxSide: number, quality: number) {
   });
 }
 
-// Returns the file itself if it is small enough, otherwise a smaller JPEG.
+// Returns the file itself if it is small enough and has no metadata, otherwise
+// a new JPEG. Photos are public for everyone who knows their url, so the exact
+// location in the metadata must not be uploaded.
 // Returns undefined if the browser can not read or shrink the image.
 async function shrinkPhoto(file: File): Promise<File | undefined> {
-  if (file.size <= targetPhotoBytes) return file;
+  if (file.size <= targetPhotoBytes && !(await hasPhotoMetadata(file))) {
+    return file;
+  }
 
   const url = URL.createObjectURL(file);
   try {

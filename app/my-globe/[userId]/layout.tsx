@@ -1,5 +1,9 @@
 import Link from 'next/link';
 import type React from 'react';
+import {
+  getLocatedPhotos,
+  getLocatedPhotosByFollowingId,
+} from '../../../database/diaryImages';
 import { getFollowingUser } from '../../../database/followers';
 import {
   getJourneys,
@@ -8,6 +12,7 @@ import {
 import { getWishes, getWishesByFollowingId } from '../../../database/wishes';
 import { checkAuthentication } from '../../../util/auth';
 import { getCountries } from '../../../util/localdata';
+import { getPhotoPins } from '../../../util/photoPins';
 import { validateUrlParam } from '../../../util/validation';
 import ResizableLayout from './ResizableLayout';
 
@@ -26,6 +31,7 @@ export default async function GlobeLayout({ children, params }: Props) {
   let personalGlobe = true;
   let journeys;
   let wishes;
+  let photos;
   let followingUser;
   if (user.id !== Number(userId)) {
     // Validate userId
@@ -60,11 +66,16 @@ export default async function GlobeLayout({ children, params }: Props) {
       sessionTokenCookie.value,
       followingUser.id,
     );
+    photos = await getLocatedPhotosByFollowingId(
+      sessionTokenCookie.value,
+      followingUser.id,
+    );
     personalGlobe = false;
   } else {
     // Get own journeys
     journeys = await getJourneys(sessionTokenCookie.value);
     wishes = await getWishes(sessionTokenCookie.value);
+    photos = await getLocatedPhotos(sessionTokenCookie.value);
   }
 
   const countryData = await getCountries();
@@ -81,6 +92,7 @@ export default async function GlobeLayout({ children, params }: Props) {
         countryData={countryData}
         visitedCountries={visitedCountries}
         wishedCountries={wishedCountries}
+        photoPins={getPhotoPins(photos)}
         personalGlobe={personalGlobe}
         followingUser={followingUser}
       />
