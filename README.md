@@ -8,7 +8,7 @@ In combination with its stunning 3D map of the earth, Terra Scratch offers a tru
 
 Bon voyage.
 
-**Live version:** https://terra-scratch.vercel.app/
+**Live version:** https://3d-scratch-map-agents-public.vercel.app/
 
 ## Features
 
