@@ -22,6 +22,24 @@ Bon voyage.
 - **Shareable globe:** a public link for friends without an account. It shows only your first name and the countries you have visited, and can be turned off at any time
 - **Phones and tablets:** a separate layout for small screens, with countries selected by tapping
 
+## How this project is developed
+
+Terra Scratch started as my final project at the [UpLeveled](https://upleveled.io/) full stack web development bootcamp. Today I develop it further together with an AI coding agent, [Claude Code](https://claude.com/claude-code), and use the project to find out how to work with one in a controlled way.
+
+```mermaid
+flowchart LR
+  A[I describe a task] --> B[Agent works on its own branch]
+  B --> C[Agent runs tests and checks]
+  C --> D[Pull request]
+  D --> E[I review and merge]
+  E --> F[Vercel deploys]
+  D -. feedback .-> B
+```
+
+- **Isolated:** the agent runs in a Podman container on my home server, with restricted rights and limited internet access. It has its own copy of the code and its own test database.
+- **Clear rules:** [CLAUDE.md](CLAUDE.md) defines how it works. For example, it never pushes to the main branch, asks before adding dependencies, and only opens a pull request after all checks have passed.
+- **I decide:** I choose what is built, try out the changes and merge them myself. Automated checks do not find everything. A wrong color on the globe, for example, only showed up when I used the app.
+
 ## Technologies
 
 - Next.js 15 (App Router) and React 19
