@@ -24,7 +24,7 @@ Bon voyage.
 
 ## How this project is developed
 
-Terra Scratch started as my final project at the [UpLeveled](https://upleveled.io/) full stack web development bootcamp. Today I develop it further together with an AI coding agent, [Claude Code](https://claude.com/claude-code), and use the project to find out how to work with one in a controlled way.
+Terra Scratch started as my final project at the [UpLeveled](https://upleveled.io/) full stack web development bootcamp. Today I develop it further with an AI coding agent, [Claude Code](https://claude.com/claude-code), in a workflow I set up myself: the agent writes the code within clear limits, and I stay in control of what goes live.
 
 ```mermaid
 flowchart LR
